@@ -1,0 +1,195 @@
+/* =========================================
+
+   ADMIN USER DROPDOWN
+
+\========================================= */
+
+
+
+.topbar-left {
+
+  display: flex;
+
+  align-items: center;
+
+  min-width: 0;
+
+  flex: 1;
+
+}
+
+
+
+.user-menu-wrapper {
+
+  position: relative;
+
+  display: flex;
+
+  align-items: stretch;
+
+  z-index: 1002;
+
+}
+
+
+
+.user-dropdown {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 7px;
+
+  min-width: 104px;
+
+  padding: 0 11px;
+
+  color: #ffffff;
+
+  background: #b45b13;
+
+  border: 0;
+
+  font-size: 12px;
+
+  cursor: pointer;
+
+}
+
+
+
+.user-dropdown:hover,
+
+.user-dropdown.active {
+
+  background: #8f460b;
+
+}
+
+
+
+.user-dropdown svg {
+
+  flex-shrink: 0;
+
+}
+
+
+
+.dropdown-arrow-open {
+
+  transform: rotate(180deg);
+
+}
+
+
+
+.user-dropdown-menu {
+
+  position: absolute;
+
+  top: 100%;
+
+  right: 0;
+
+  z-index: 1004;
+
+  width: 190px;
+
+  padding: 0;
+
+  background: #984900;
+
+  border: 1px solid #d0d0d0;
+
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+
+}
+
+
+
+.user-dropdown-item {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  width: 100%;
+
+  min-height: 38px;
+
+  padding: 8px 12px;
+
+  color: #ffffff;
+
+  background: #984900;
+
+  border: 0;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+
+  font-size: 13px;
+
+  text-align: left;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+}
+
+
+
+.user-dropdown-item:last-child {
+
+  border-bottom: 0;
+
+}
+
+
+
+.user-dropdown-item:hover {
+
+  color: #ffffff;
+
+  background: #743700;
+
+}
+
+
+
+.user-dropdown-item svg {
+
+  flex-shrink: 0;
+
+}
+
+
+
+.dropdown-backdrop {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 1003;
+
+  width: 100%;
+
+  height: 100%;
+
+  padding: 0;
+
+  background: transparent;
+
+  border: 0;
+
+  cursor: default;
+
+}

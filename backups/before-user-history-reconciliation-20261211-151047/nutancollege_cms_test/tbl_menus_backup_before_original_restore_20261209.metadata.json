@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"062f3338831d45138cc676580393c5c4","collectionName":"tbl_menus_backup_before_original_restore_20261209","type":"collection"}

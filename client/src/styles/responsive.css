@@ -1,0 +1,195 @@
+/* =====================================================
+
+   17. TABLET RESPONSIVENESS
+
+\===================================================== */
+
+
+
+@media (max-width: 1100px) and (min-width: 768px) {
+
+  :root {
+
+    --sidebar-width: 240px;
+
+  }
+
+
+
+  .sidebar-brand h2 {
+
+    font-size: 16px;
+
+  }
+
+
+
+  .topbar-welcome {
+
+    font-size: 12px;
+
+  }
+
+
+
+  .admin-content {
+
+    padding: 14px 16px;
+
+  }
+
+
+
+  .visit-site {
+
+    min-width: 90px;
+
+  }
+
+
+
+  .user-dropdown {
+
+    min-width: 85px;
+
+  }
+
+}
+
+
+
+/* =====================================================
+
+   18. MOBILE RESPONSIVENESS
+
+\===================================================== */
+
+
+
+@media (max-width: 767px) {
+
+  .admin-layout {
+
+    display: flex;
+
+    flex-direction: column;
+
+    min-height: 100vh;
+
+  }
+
+
+
+  .admin-sidebar {
+
+    position: relative;
+
+    top: auto;
+
+    left: auto;
+
+    bottom: auto;
+
+
+
+    width: 100%;
+
+    min-width: 100%;
+
+    height: auto;
+
+    min-height: auto;
+
+    max-height: none;
+
+
+
+    overflow: visible;
+
+  }
+
+
+
+  .sidebar-brand {
+
+    min-height: 130px;
+
+  }
+
+
+
+  .brand-logo {
+
+    width: 80px;
+
+    height: 80px;
+
+  }
+
+
+
+  .admin-main {
+
+    width: 100%;
+
+    min-height: auto;
+
+    margin-left: 0;
+
+  }
+
+
+
+  .admin-topbar {
+
+    flex-wrap: wrap;
+
+    height: auto;
+
+    min-height: 45px;
+
+    gap: 4px;
+
+  }
+
+
+
+  .topbar-welcome {
+
+    font-size: 11px;
+
+    padding: 5px;
+
+  }
+
+
+
+  .visit-site,
+
+  .user-dropdown {
+
+    min-width: auto;
+
+    padding: 10px;
+
+    font-size: 10px;
+
+  }
+
+
+
+  .admin-content {
+
+    padding: 12px;
+
+  }
+
+
+
+  .admin-footer {
+
+    font-size: 9px;
+
+  }
+
+}

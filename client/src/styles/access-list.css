@@ -1,0 +1,370 @@
+
+.access-list-container {
+  width: 100%;
+}
+
+/* Error message */
+
+.access-list-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding: 15px;
+  margin-bottom: 20px;
+
+  color: #b42318;
+  background: #fee4e2;
+  border: 1px solid #fecdca;
+  border-radius: 8px;
+}
+
+/* Access List Status */
+
+.cms-status-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cms-status-badge.active {
+  color: #067647;
+  background: #dcfae6;
+}
+
+.cms-status-badge.inactive {
+  color: #b54708;
+  background: #fef0c7;
+}
+
+/* Actions */
+
+.access-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Access List Form */
+
+.access-list-form-container {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.access-list-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.access-list-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.access-list-form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.access-list-form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #374151);
+}
+
+.access-list-form-group input,
+.access-list-form-group select,
+.access-list-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 11px 13px;
+
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-family: inherit;
+
+  background: var(--input-bg, #ffffff);
+  color: var(--text-primary, #374151);
+
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.access-list-form-group input:focus,
+.access-list-form-group select:focus,
+.access-list-form-group textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.access-list-form-group textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.access-list-form-group small {
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.required {
+  color: #dc2626;
+}
+
+/* Form Buttons */
+
+.access-list-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .access-list-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .access-list-form-group.full-width {
+    grid-column: auto;
+  }
+
+  .access-list-form-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* ACL Management Table */
+
+.acl-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.acl-table .cms-table {
+  width: 100%;
+  min-width: 1250px;
+  table-layout: fixed;
+}
+
+.acl-table .cms-table th,
+.acl-table .cms-table td {
+  vertical-align: middle;
+  padding: 14px 12px;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* ACL column widths */
+
+.acl-table .cms-table th:nth-child(1),
+.acl-table .cms-table td:nth-child(1) {
+  width: 5%;
+}
+
+.acl-table .cms-table th:nth-child(2),
+.acl-table .cms-table td:nth-child(2) {
+  width: 9%;
+}
+
+.acl-table .cms-table th:nth-child(3),
+.acl-table .cms-table td:nth-child(3) {
+  width: 10%;
+}
+
+.acl-table .cms-table th:nth-child(4),
+.acl-table .cms-table td:nth-child(4) {
+  width: 14%;
+}
+
+.acl-table .cms-table th:nth-child(5),
+.acl-table .cms-table td:nth-child(5) {
+  width: 10%;
+}
+
+.acl-table .cms-table th:nth-child(6),
+.acl-table .cms-table td:nth-child(6) {
+  width: 16%;
+}
+
+.acl-table .cms-table th:nth-child(7),
+.acl-table .cms-table td:nth-child(7) {
+  width: 16%;
+}
+
+.acl-table .cms-table th:nth-child(8),
+.acl-table .cms-table td:nth-child(8) {
+  width: 8%;
+}
+
+.acl-table .cms-table th:nth-child(9),
+.acl-table .cms-table td:nth-child(9) {
+  width: 12%;
+}
+
+/* Keep ACL action buttons on one line */
+
+.acl-table .access-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.acl-table .access-list-actions button {
+  white-space: nowrap;
+  min-width: 62px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* Access List: Keep Edit and Delete buttons in one row */
+
+.access-list-container .access-list-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.access-list-container .access-list-actions button {
+  white-space: nowrap;
+  min-width: 65px;
+}
+
+/* Access List Pagination */
+
+.access-list-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 4px;
+  margin-top: 12px;
+}
+
+.access-list-pagination-info {
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.access-list-pagination-info strong {
+  color: var(--text-primary, #374151);
+}
+
+.access-list-pagination-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .access-list-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+/* Access List table layout and column widths */
+
+.access-list-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.access-list-table .cms-table {
+  width: 100%;
+  min-width: 1450px;
+  table-layout: fixed;
+}
+
+.access-list-table .cms-table th,
+.access-list-table .cms-table td {
+  padding: 14px 12px;
+  vertical-align: middle;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Serial Number */
+.access-list-table .cms-table th:nth-child(1),
+.access-list-table .cms-table td:nth-child(1) {
+  width: 65px;
+}
+
+/* Title */
+.access-list-table .cms-table th:nth-child(2),
+.access-list-table .cms-table td:nth-child(2) {
+  width: 180px;
+}
+
+/* Module */
+.access-list-table .cms-table th:nth-child(3),
+.access-list-table .cms-table td:nth-child(3) {
+  width: 160px;
+}
+
+/* Access / Privilege */
+.access-list-table .cms-table th:nth-child(4),
+.access-list-table .cms-table td:nth-child(4) {
+  width: 200px;
+}
+
+/* IP Address */
+.access-list-table .cms-table th:nth-child(5),
+.access-list-table .cms-table td:nth-child(5) {
+  width: 150px;
+}
+
+/* Last Modified By */
+.access-list-table .cms-table th:nth-child(6),
+.access-list-table .cms-table td:nth-child(6) {
+  width: 200px;
+}
+
+/* Last Modified Date */
+.access-list-table .cms-table th:nth-child(7),
+.access-list-table .cms-table td:nth-child(7) {
+  width: 220px;
+}
+
+/* Status */
+.access-list-table .cms-table th:nth-child(8),
+.access-list-table .cms-table td:nth-child(8) {
+  width: 120px;
+}
+
+/* Action */
+.access-list-table .cms-table th:nth-child(9),
+.access-list-table .cms-table td:nth-child(9) {
+  width: 180px;
+}
+
+/* Keep action buttons together */
+.access-list-table .access-list-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.access-list-table .access-list-actions button {
+  white-space: nowrap;
+  min-width: 65px;
+}

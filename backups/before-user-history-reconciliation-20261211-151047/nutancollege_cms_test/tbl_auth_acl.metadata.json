@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"516e4eb2d51b43b5b8c2ebc0ddf73bbe","collectionName":"tbl_auth_acl","type":"collection"}

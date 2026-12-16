@@ -1,0 +1,100 @@
+/* =====================================================
+
+   3. MAIN ADMIN LAYOUT
+
+\===================================================== */
+
+
+
+.admin-layout {
+
+  display: flex;
+
+  width: 100%;
+
+  min-height: 100vh;
+
+  background: var(--content-bg);
+
+}
+
+
+
+.admin-main {
+
+  display: flex;
+
+  flex: 1;
+
+  flex-direction: column;
+
+
+
+  width: calc(100% - var(--sidebar-width));
+
+  min-width: 0;
+
+  min-height: 100vh;
+
+
+
+  margin-left: var(--sidebar-width);
+
+  overflow-x: hidden;
+
+}
+
+
+
+.admin-content {
+
+  flex: 1;
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: 480px;
+
+
+
+  padding: 16px 22px;
+
+  background: var(--content-bg);
+
+}
+/* =====================================================
+
+   15. FOOTER
+
+\===================================================== */
+
+
+
+.admin-footer {
+
+  width: 100%;
+
+  min-height: 34px;
+
+  flex-shrink: 0;
+
+
+
+  padding: 10px 12px;
+
+
+
+  color: #666666;
+
+  background: #ffffff;
+
+  border-top: 1px solid #dddddd;
+
+
+
+  font-size: 9.6px;
+
+  text-align: center;
+
+}

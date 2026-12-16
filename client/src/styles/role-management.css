@@ -1,0 +1,504 @@
+
+/* =========================================================
+   ROLE MANAGEMENT
+   ========================================================= */
+
+.role-management-page,
+.role-form-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.role-management-header,
+.role-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.role-management-title h1,
+.role-form-header h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.role-management-title p,
+.role-form-header p {
+  margin: 8px 0 0;
+  color: var(--text-secondary, #6b7280);
+  font-size: 14px;
+}
+
+.role-management-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   TABLE CARD
+   ========================================================= */
+
+.role-table-card,
+.role-form-card {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.role-table-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.role-table-heading h2,
+.role-form-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.role-table-heading p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.role-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.role-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1000px;
+}
+
+.role-table thead {
+  background: var(--table-header-bg, #f8fafc);
+}
+
+.role-table th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #64748b);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  white-space: nowrap;
+}
+
+.role-table td {
+  padding: 15px 16px;
+  font-size: 14px;
+  color: var(--text-primary, #374151);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  vertical-align: middle;
+}
+
+.role-table tbody tr:hover {
+  background: var(--table-hover-bg, #f9fafb);
+}
+
+.role-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.role-name-cell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.role-description-cell {
+  min-width: 220px;
+  max-width: 350px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   STATUS BADGES
+   ========================================================= */
+
+.role-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.role-status-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.role-status-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* =========================================================
+   EDIT BUTTON
+   ========================================================= */
+
+.role-edit-btn {
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 7px 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.role-edit-btn:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.role-edit-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   EMPTY & LOADING STATES
+   ========================================================= */
+
+.role-loading,
+.role-empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-secondary, #6b7280);
+}
+
+.role-empty h3 {
+  margin: 0 0 10px;
+  color: var(--text-primary, #374151);
+}
+
+.role-empty p {
+  margin: 0 0 20px;
+}
+
+.role-loading {
+  font-size: 14px;
+}
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+.role-alert {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.role-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.role-alert-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+/* =========================================================
+   ROLE FORM
+   ========================================================= */
+
+.role-form-card {
+  padding: 24px;
+}
+
+.role-form-card > h2 {
+  margin-bottom: 22px;
+}
+
+.role-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.role-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.role-form-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #374151);
+}
+
+.role-form-field label span {
+  color: #dc2626;
+}
+
+.role-form-field input,
+.role-form-field textarea,
+.role-form-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-primary, #374151);
+  background: var(--input-bg, #ffffff);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.role-form-field input:focus,
+.role-form-field textarea:focus,
+.role-form-field select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.role-form-field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.role-form-field small {
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.role-form-field input:disabled,
+.role-form-field textarea:disabled,
+.role-form-field select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   PRIVILEGE TREE
+   ========================================================= */
+
+.role-privilege-heading {
+  margin-bottom: 20px;
+}
+
+.role-privilege-heading h2 {
+  margin: 0;
+}
+
+.role-privilege-heading p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.privilege-tree-container {
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.privilege-tree-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 18px;
+  background: var(--table-header-bg, #f8fafc);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  flex-wrap: wrap;
+}
+
+.privilege-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.privilege-select-all input,
+.privilege-checkbox-label input {
+  width: 16px;
+  height: 16px;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.privilege-selection-count {
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.privilege-tree {
+  padding: 10px 14px;
+  max-height: 550px;
+  overflow-y: auto;
+}
+
+.privilege-node {
+  width: 100%;
+}
+
+.privilege-node-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-radius: 7px;
+  transition: background 0.15s;
+  box-sizing: border-box;
+}
+
+.privilege-node-row:hover {
+  background: var(--table-hover-bg, #f9fafb);
+}
+
+.privilege-expand-btn,
+.privilege-expand-placeholder {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.privilege-expand-btn {
+  border: 1px solid var(--border-color, #d1d5db);
+  background: var(--card-bg, #ffffff);
+  border-radius: 5px;
+  color: var(--text-primary, #374151);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.privilege-expand-btn:hover {
+  background: var(--table-header-bg, #f3f4f6);
+}
+
+.privilege-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.privilege-menu-name {
+  overflow-wrap: anywhere;
+}
+
+.privilege-children {
+  width: 100%;
+}
+
+.privilege-empty {
+  padding: 25px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary, #6b7280);
+}
+
+/* =========================================================
+   FORM ACTIONS
+   ========================================================= */
+
+.role-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .role-management-header,
+  .role-form-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .role-management-actions {
+    width: 100%;
+  }
+
+  .role-form-card {
+    padding: 18px;
+  }
+
+  .role-table-heading {
+    padding: 16px;
+  }
+
+  .role-form-actions {
+    justify-content: stretch;
+  }
+
+  .role-form-actions > button {
+    flex: 1;
+  }
+
+  .privilege-tree {
+    padding: 8px;
+  }
+
+  .privilege-node-row {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .role-management-title h1,
+  .role-form-header h1 {
+    font-size: 22px;
+  }
+
+  .role-form-card {
+    padding: 14px;
+  }
+
+  .privilege-tree-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

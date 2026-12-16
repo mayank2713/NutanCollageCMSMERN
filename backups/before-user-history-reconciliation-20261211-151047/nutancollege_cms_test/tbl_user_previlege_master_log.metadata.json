@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"id":{"$numberInt":"1"}},"name":"id_1","unique":true},{"v":{"$numberInt":"2"},"key":{"upm_id":{"$numberInt":"1"}},"name":"upm_id_1"}],"uuid":"6f66e6aab952437897b95a836e655478","collectionName":"tbl_user_previlege_master_log","type":"collection"}

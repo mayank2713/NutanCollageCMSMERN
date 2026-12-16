@@ -1,0 +1,253 @@
+/* =====================================================
+
+   8. TOPBAR
+
+\===================================================== */
+
+
+
+.admin-topbar {
+
+  position: relative;
+
+  z-index: 5;
+
+
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+
+
+  width: 100%;
+
+  height: var(--topbar-height);
+
+  min-height: var(--topbar-height);
+
+  flex-shrink: 0;
+
+
+
+  padding: 0 3px 0 8px;
+
+
+
+  color: #ffffff;
+
+  background-color: var(--orange-header);
+
+  border-bottom: 1px solid #713900;
+
+}
+
+
+
+/* Hamburger button */
+
+
+
+.topbar-menu {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+
+
+  width: 35px;
+
+  height: 34px;
+
+  flex-shrink: 0;
+
+
+
+  padding: 0;
+
+
+
+  color: #ffffff;
+
+  background: transparent;
+
+  border: 0;
+
+  border-radius: 3px;
+
+}
+
+
+
+.topbar-menu:hover {
+
+  background: rgba(255, 255, 255, 0.15);
+
+}
+
+
+
+.topbar-menu svg {
+
+  width: 23px;
+
+  height: 23px;
+
+}
+
+
+
+/* Welcome message */
+
+
+
+.topbar-welcome {
+
+  flex: 1;
+
+  min-width: 0;
+
+
+
+  padding: 0 14px;
+
+
+
+  color: #ffffff;
+
+  font-size: 13.6px;
+
+  font-weight: 600;
+
+  text-align: left;
+
+}
+
+
+
+/* Topbar right-side actions */
+
+
+
+.topbar-actions {
+
+  display: flex;
+
+  align-items: stretch;
+
+  align-self: stretch;
+
+  flex-shrink: 0;
+
+
+
+  gap: 0;
+
+}
+
+
+
+/* Visit Site */
+
+
+
+.visit-site {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+
+
+  min-width: 120px;
+
+  padding: 0 16px;
+
+
+
+  color: #ffffff;
+
+  background: var(--yellow);
+
+  border: 0;
+
+
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+}
+
+
+
+.visit-site:hover {
+
+  color: #ffffff;
+
+  background: #e99500;
+
+}
+
+
+
+/* User dropdown */
+
+
+
+.user-dropdown {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+
+
+  min-width: 104px;
+
+  gap: 7px;
+
+  padding: 0 11px;
+
+
+
+  color: #ffffff;
+
+  background: #b45b13;
+
+  border: 0;
+
+
+
+  font-size: 12px;
+
+}
+
+
+
+.user-dropdown:hover {
+
+  background: #8f460b;
+
+}
+
+
+
+.user-dropdown svg {
+
+  width: 16px;
+
+  height: 16px;
+
+}

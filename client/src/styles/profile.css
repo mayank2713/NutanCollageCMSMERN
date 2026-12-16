@@ -1,0 +1,797 @@
+/* =========================================
+
+   ADMIN PROFILE PAGE
+
+\========================================= */
+
+
+
+.profile-page {
+
+  width: 100%;
+
+  color: #333;
+
+}
+
+
+
+.profile-breadcrumb {
+
+  margin: 0 0 12px;
+
+  padding: 8px 12px;
+
+  min-height: 30px;
+
+  background: #e5e5e5;
+
+  color: #555;
+
+  font-size: 11px;
+
+}
+
+
+
+.profile-breadcrumb span {
+
+  margin: 0 6px;
+
+}
+
+
+
+/* Profile panels */
+
+
+
+.profile-panel {
+
+  width: 100%;
+
+  margin-bottom: 12px;
+
+  border: 1px solid #ed813e;
+
+  background: #fff;
+
+}
+
+
+
+.profile-panel-heading {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  width: 100%;
+
+  min-height: 28px;
+
+  padding: 5px 8px;
+
+  color: #fff;
+
+  background: #ed813e;
+
+  border: 0;
+
+  font-size: 11px;
+
+  text-align: left;
+
+  cursor: pointer;
+
+}
+
+
+
+.profile-panel-heading:hover {
+
+  background: #d96f2e;
+
+}
+
+
+
+/* Form layout */
+
+
+
+.profile-form {
+
+  padding: 10px 12px 28px;
+
+}
+
+
+
+.profile-grid {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 18px;
+
+}
+
+
+
+.profile-column {
+
+  min-width: 0;
+
+}
+
+
+
+.profile-field {
+
+  margin-bottom: 10px;
+
+}
+
+
+
+.profile-field label,
+
+.security-input-row label {
+
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #222;
+
+  font-size: 10px;
+
+  font-weight: 400;
+
+}
+
+
+
+.required-star {
+
+  color: #e53935;
+
+}
+
+
+
+.profile-input {
+
+  display: block;
+
+  width: 100%;
+
+  height: 25px;
+
+  padding: 5px 9px;
+
+  color: #333;
+
+  background: #fff;
+
+  border: 1px solid #ccc;
+
+  border-radius: 0;
+
+  font-size: 10px;
+
+  outline: none;
+
+}
+
+
+
+.profile-input:focus {
+
+  border-color: #ed813e;
+
+}
+
+
+
+.profile-input.readonly {
+
+  background: #f2f2f2;
+
+  cursor: not-allowed;
+
+}
+
+
+
+/* Security code */
+
+
+
+.profile-security {
+
+  margin-top: 5px;
+
+  margin-bottom: 18px;
+
+}
+
+
+
+.security-refresh {
+
+  margin-bottom: 18px;
+
+  padding: 0;
+
+  color: #333;
+
+  background: transparent;
+
+  border: 0;
+
+  font-size: 17px;
+
+}
+
+
+
+.security-input-row {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+}
+
+
+
+.security-input-row label {
+
+  margin: 0;
+
+}
+
+
+
+.security-input {
+
+  width: 180px;
+
+}
+
+
+
+/* Form footer */
+
+
+
+.profile-form-footer {
+
+  padding-top: 12px;
+
+  border-top: 1px solid #ddd;
+
+}
+
+
+
+.profile-submit {
+
+  padding: 6px 12px;
+
+  color: #fff;
+
+  background: #8bc943;
+
+  border: 0;
+
+  font-size: 10px;
+
+  cursor: pointer;
+
+}
+
+
+
+.profile-submit:hover {
+
+  background: #72ae31;
+
+}
+
+
+
+/* Mobile verification */
+
+
+
+.mobile-verification {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  min-height: 75px;
+
+  padding: 12px;
+
+  font-size: 10px;
+
+}
+
+
+
+.mobile-verification-label,
+
+.mobile-verification-value {
+
+  padding: 0 2px;
+
+}
+
+
+
+.verification-pending {
+
+  display: inline-block;
+
+  margin-left: 6px;
+
+  padding: 2px 5px;
+
+  color: #fff;
+
+  background: #999;
+
+  font-size: 9px;
+
+}
+
+
+
+/* Responsive */
+
+
+
+@media (max-width: 767px) {
+
+  .profile-grid {
+
+    grid-template-columns: 1fr;
+
+    gap: 0;
+
+  }
+
+
+
+  .mobile-verification {
+
+    grid-template-columns: 1fr;
+
+    gap: 10px;
+
+  }
+
+
+
+  .security-input-row {
+
+    flex-wrap: wrap;
+
+  }
+
+}
+/* =========================================
+
+   PROFILE PAGE - ORIGINAL ALIGNMENT FIX
+
+\========================================= */
+
+
+
+/* Profile panel content */
+
+.profile-form {
+
+  padding: 10px 15px 25px;
+
+  text-align: left;
+
+}
+
+
+
+/* Two-column form */
+
+.profile-grid {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  column-gap: 22px;
+
+  align-items: start;
+
+}
+
+
+
+.profile-column {
+
+  min-width: 0;
+
+  text-align: left;
+
+}
+
+
+
+/* Labels must be left aligned */
+
+.profile-field {
+
+  width: 100%;
+
+  margin-bottom: 9px;
+
+  text-align: left;
+
+}
+
+
+
+.profile-field label {
+
+  display: block;
+
+  width: 100%;
+
+  margin-bottom: 5px;
+
+  text-align: left !important;
+
+}
+
+
+
+/* Input dimensions */
+
+.profile-input {
+
+  width: 100%;
+
+  height: 25px;
+
+  padding: 4px 9px;
+
+  text-align: left;
+
+}
+
+
+
+/* Security code */
+
+.profile-security {
+
+  margin-top: 5px;
+
+  margin-bottom: 18px;
+
+  text-align: left;
+
+}
+
+
+
+.security-refresh {
+
+  display: block;
+
+  margin: 0 0 18px;
+
+  text-align: left;
+
+}
+
+
+
+.security-input-row {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-start;
+
+  gap: 8px;
+
+  text-align: left;
+
+}
+
+
+
+.security-input-row label {
+
+  margin: 0;
+
+  white-space: nowrap;
+
+}
+
+
+
+/* Submit button aligned to left */
+
+.profile-form-footer {
+
+  display: flex;
+
+  justify-content: flex-start;
+
+  align-items: center;
+
+  padding-top: 12px;
+
+  text-align: left;
+
+}
+
+
+
+.profile-submit {
+
+  margin: 0;
+
+}
+
+
+
+/* Mobile verification alignment */
+
+.mobile-verification {
+
+  display: grid;
+
+  grid-template-columns: 26% 74%;
+
+  min-height: 75px;
+
+  padding: 12px 15px;
+
+  text-align: left;
+
+}
+
+
+
+.mobile-verification-label,
+
+.mobile-verification-value {
+
+  text-align: left;
+
+}
+
+
+
+/* Profile breadcrumb */
+
+.profile-breadcrumb {
+
+  text-align: left;
+
+}
+
+
+
+/* Mobile responsive */
+
+@media (max-width: 767px) {
+
+  .profile-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+
+  .mobile-verification {
+
+    grid-template-columns: 1fr;
+
+    gap: 10px;
+
+  }
+
+}
+/* =========================================
+
+   MOBILE NUMBER SECTION
+
+\========================================= */
+
+
+
+.mobile-panel {
+
+  width: 100%;
+
+  margin-top: 12px;
+
+  margin-bottom: 12px;
+
+  background: #ffffff;
+
+  border: 1px solid #ed813e;
+
+}
+
+
+
+.mobile-panel .profile-panel-heading {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  width: 100%;
+
+  min-height: 28px;
+
+  padding: 5px 8px;
+
+  color: #ffffff;
+
+  background: #ed813e;
+
+  border: 0;
+
+  text-align: left;
+
+  font-size: 11px;
+
+}
+
+
+
+.mobile-verification {
+
+  display: grid;
+
+  grid-template-columns: 26% 74%;
+
+  align-items: start;
+
+  min-height: 110px;
+
+  padding: 12px 15px;
+
+  background: #ffffff;
+
+}
+
+
+
+.mobile-verification-label {
+
+  color: #222222;
+
+  font-size: 10px;
+
+  text-align: left;
+
+}
+
+
+
+.mobile-verification-value {
+
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+  color: #222222;
+
+  font-size: 10px;
+
+  text-align: left;
+
+}
+
+
+
+.registered-mobile {
+
+  font-size: 10px;
+
+  color: #222222;
+
+}
+
+
+
+.verification-verified,
+
+.verification-pending {
+
+  display: inline-block;
+
+  padding: 3px 6px;
+
+  color: #ffffff;
+
+  font-size: 9px;
+
+  font-weight: 600;
+
+}
+
+
+
+.verification-verified {
+
+  background: #8bc943;
+
+}
+
+
+
+.verification-pending {
+
+  background: #999999;
+
+}
+
+
+
+.mobile-verification-divider {
+
+  grid-column: 1 / -1;
+
+  width: 100%;
+
+  margin-top: 45px;
+
+  border-bottom: 1px solid #dddddd;
+
+}
+
+
+
+@media (max-width: 767px) {
+
+  .mobile-verification {
+
+    grid-template-columns: 1fr;
+
+    gap: 12px;
+
+  }
+
+
+
+  .mobile-verification-divider {
+
+    margin-top: 15px;
+
+  }
+
+}

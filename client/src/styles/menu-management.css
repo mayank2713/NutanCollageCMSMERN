@@ -1,0 +1,450 @@
+
+/* =========================================
+   ADMIN MENU MANAGEMENT
+========================================= */
+
+.menu-management {
+    width: 100%;
+}
+
+.menu-management-heading {
+    margin-bottom: 24px;
+}
+
+.menu-management-heading h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary, #1e293b);
+    margin: 0 0 8px;
+}
+
+.menu-management-heading p {
+    color: var(--text-secondary, #64748b);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* =========================================
+   TREE CARD
+========================================= */
+
+.menu-tree-card {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.menu-tree-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 80px 100px 120px 90px;
+    align-items: center;
+    padding: 15px 20px;
+    background: var(--table-header-bg, #f1f5f9);
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary, #334155);
+}
+
+.menu-tree-header-name {
+    min-width: 0;
+}
+
+.menu-tree-header-id,
+.menu-tree-header-order,
+.menu-tree-header-status,
+.menu-tree-header-actions {
+    text-align: center;
+}
+
+/* =========================================
+   TREE ROW
+========================================= */
+
+.menu-tree-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 80px 100px 120px 90px;
+    align-items: center;
+    min-height: 65px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
+    transition: background 0.2s ease;
+}
+
+.menu-tree-row:hover {
+    background: var(--hover-bg, #f8fafc);
+}
+
+.menu-tree-root {
+    background: var(--root-menu-bg, #f8fafc);
+}
+
+/* =========================================
+   HIERARCHICAL INDENTATION - DESKTOP
+========================================= */
+
+.menu-tree-row[data-level="0"] {
+    padding-left: 20px;
+}
+
+.menu-tree-row[data-level="1"] {
+    padding-left: 50px;
+}
+
+.menu-tree-row[data-level="2"] {
+    padding-left: 80px;
+}
+
+.menu-tree-row[data-level="3"] {
+    padding-left: 110px;
+}
+
+.menu-tree-row[data-level="4"] {
+    padding-left: 140px;
+}
+
+.menu-tree-row[data-level="5"] {
+    padding-left: 170px;
+}
+
+.menu-tree-row[data-level="6"] {
+    padding-left: 200px;
+}
+
+/* =========================================
+   TREE NAME & TOGGLE
+========================================= */
+
+.menu-tree-name {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.menu-tree-toggle {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary, #64748b);
+    cursor: pointer;
+    font-size: 12px;
+    border-radius: 4px;
+}
+
+.menu-tree-toggle:hover {
+    background: var(--hover-bg, #e2e8f0);
+}
+
+.menu-tree-toggle-placeholder {
+    width: 24px;
+    flex-shrink: 0;
+}
+
+.menu-tree-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.menu-tree-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary, #334155);
+    overflow-wrap: anywhere;
+}
+
+.menu-tree-controller {
+    font-size: 12px;
+    color: var(--text-secondary, #64748b);
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   COLUMNS
+========================================= */
+
+.menu-tree-id,
+.menu-tree-order,
+.menu-tree-status,
+.menu-tree-actions {
+    text-align: center;
+    min-width: 0;
+}
+
+.menu-tree-id {
+    font-size: 13px;
+    color: var(--text-secondary, #64748b);
+}
+
+.menu-tree-order {
+    font-size: 13px;
+    color: var(--text-secondary, #64748b);
+}
+
+/* =========================================
+   EDIT BUTTON
+========================================= */
+
+.menu-tree-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.menu-tree-edit-button {
+    padding: 7px 14px;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.menu-tree-edit-button:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.menu-tree-edit-button:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.menu-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.menu-status-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.menu-status-inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* =========================================
+   LOADING / ERROR / EMPTY STATES
+========================================= */
+
+.menu-tree-message {
+    padding: 40px 20px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-secondary, #64748b);
+}
+
+.menu-tree-error {
+    padding: 30px;
+    text-align: center;
+    color: #dc2626;
+}
+
+.menu-tree-error p {
+    margin-bottom: 15px;
+}
+
+.menu-tree-retry {
+    padding: 9px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.menu-tree-retry:hover {
+    background: #1d4ed8;
+}
+
+/* =========================================
+   RESPONSIVE - TABLET
+========================================= */
+
+@media (max-width: 768px) {
+    .menu-tree-header {
+        grid-template-columns: minmax(0, 1fr) 50px 65px 90px 70px;
+        padding: 15px 12px;
+    }
+
+    .menu-tree-row {
+        grid-template-columns: minmax(0, 1fr) 50px 65px 90px 70px;
+        padding-right: 12px;
+    }
+
+    .menu-tree-header-id,
+    .menu-tree-header-order,
+    .menu-tree-header-status,
+    .menu-tree-header-actions {
+        font-size: 11px;
+    }
+
+    .menu-tree-id,
+    .menu-tree-order {
+        font-size: 12px;
+    }
+
+    .menu-tree-status {
+        width: auto;
+    }
+
+    .menu-tree-edit-button {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+
+    /* HIERARCHICAL INDENTATION - MOBILE */
+
+    .menu-tree-row[data-level="0"] {
+        padding-left: 12px;
+    }
+
+    .menu-tree-row[data-level="1"] {
+        padding-left: 32px;
+    }
+
+    .menu-tree-row[data-level="2"] {
+        padding-left: 52px;
+    }
+
+    .menu-tree-row[data-level="3"] {
+        padding-left: 72px;
+    }
+
+    .menu-tree-row[data-level="4"] {
+        padding-left: 92px;
+    }
+
+    .menu-tree-row[data-level="5"] {
+        padding-left: 112px;
+    }
+
+    .menu-tree-row[data-level="6"] {
+        padding-left: 132px;
+    }
+
+    .menu-tree-title {
+        font-size: 13px;
+    }
+
+    .menu-tree-controller {
+        font-size: 11px;
+    }
+}
+
+/* =========================================
+   RESPONSIVE - SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+    .menu-tree-card {
+        overflow-x: auto;
+    }
+
+    .menu-tree-header,
+    .menu-tree-row {
+        min-width: 560px;
+    }
+
+    .menu-tree-header {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .menu-tree-row {
+        padding-right: 12px;
+    }
+
+    .menu-status-badge {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+
+    .menu-tree-edit-button {
+        padding: 5px 8px;
+        font-size: 11px;
+    }
+}
+
+/* =========================================
+   DELETE BUTTON
+========================================= */
+
+.menu-tree-delete-button {
+    padding: 7px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    background: #fff1f2;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.menu-tree-delete-button:hover:not(:disabled) {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.menu-tree-delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   DRAG HANDLE
+========================================= */
+
+.menu-tree-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    min-width: 24px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 20px;
+    cursor: grab;
+    touch-action: none;
+}
+
+.menu-tree-drag-handle:hover {
+    background: var(--hover-bg, #e2e8f0);
+    color: #475569;
+}
+
+.menu-tree-drag-handle:active {
+    cursor: grabbing;
+}

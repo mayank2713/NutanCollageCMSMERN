@@ -1,0 +1,201 @@
+/* =====================================================
+
+   9. BREADCRUMB
+
+\===================================================== */
+
+
+
+.admin-breadcrumb,
+
+.breadcrumb {
+
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+
+
+  min-height: 45px;
+
+
+
+  margin: 8px 0 12px;
+
+  padding: 8px 12px;
+
+  gap: 8px;
+
+
+
+  color: #555555;
+
+  background: var(--breadcrumb-bg);
+
+  border: 0;
+
+  border-radius: 0;
+
+
+
+  font-size: 11.2px;
+
+}
+
+
+
+.breadcrumb a {
+
+  color: #444444;
+
+  text-decoration: none;
+
+}
+
+
+
+.breadcrumb a:hover {
+
+  color: var(--orange);
+
+  text-decoration: underline;
+
+}
+
+
+
+/* =====================================================
+
+   10. PAGE TITLES AND TYPOGRAPHY
+
+\===================================================== */
+
+
+
+.page-title {
+
+  display: block;
+
+
+
+  margin: 0 0 12px;
+
+  padding: 0;
+
+
+
+  color: #666666;
+
+  font-family: "Open Sans", Arial, sans-serif;
+
+
+
+  font-size: 24px;
+
+  font-weight: 300;
+
+  letter-spacing: -0.8px;
+
+}
+
+
+
+.page-title small {
+
+  color: #888888;
+
+  font-size: 11.2px;
+
+  font-weight: 300;
+
+  letter-spacing: 0;
+
+}
+
+
+
+.admin-content h1 {
+
+  font-size: 24px;
+
+  font-weight: 300;
+
+}
+
+
+
+.admin-content h2 {
+
+  color: #666666;
+
+  font-size: 19.2px;
+
+  font-weight: 400;
+
+}
+
+
+
+.admin-content h3 {
+
+  font-size: 16px;
+
+  font-weight: 400;
+
+}
+
+
+
+.admin-content h4 {
+
+  font-size: 13px;
+
+  font-weight: 400;
+
+}
+
+
+
+.admin-content p {
+
+  color: #333333;
+
+  font-size: 11.2px;
+
+  line-height: 1.5;
+
+}
+
+/* =====================================================
+   DYNAMIC BREADCRUMB - LINK RESET
+===================================================== */
+
+.admin-breadcrumb .breadcrumb-home,
+.admin-breadcrumb .breadcrumb-home:visited,
+.admin-breadcrumb .breadcrumb-home:hover,
+.admin-breadcrumb .breadcrumb-home:active,
+.admin-breadcrumb .breadcrumb-home:focus {
+  color: #555555 !important;
+  text-decoration: none !important;
+  outline: none;
+}
+
+.admin-breadcrumb .breadcrumb-home:hover {
+  color: var(--orange) !important;
+}
+
+.admin-breadcrumb .breadcrumb-separator {
+  color: #777777;
+  flex-shrink: 0;
+}
+
+.admin-breadcrumb .breadcrumb-parent {
+  color: #555555;
+}
+
+.admin-breadcrumb .breadcrumb-current {
+  color: #555555;
+  font-weight: 400;
+}

@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"id":{"$numberInt":"1"}},"name":"id_1","unique":true},{"v":{"$numberInt":"2"},"key":{"menu_id":{"$numberInt":"1"}},"name":"menu_id_1","unique":true}],"uuid":"e2b575c658ef4aadb62b52566b302ca8","collectionName":"tbl_auth_controller_function","type":"collection"}

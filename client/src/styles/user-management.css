@@ -1,0 +1,531 @@
+
+/* =========================================================
+   USER MANAGEMENT
+   ========================================================= */
+
+.user-management-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.user-management-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.user-management-title h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.user-management-title p {
+  margin: 8px 0 0;
+  color: var(--text-secondary, #6b7280);
+  font-size: 14px;
+}
+
+.user-management-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* =========================================================
+   ADD USER FORM
+   ========================================================= */
+
+.user-form-card {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.user-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.user-form-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text-primary, #374151);
+}
+
+.user-form-heading p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.user-form-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  background: var(--input-bg, #ffffff);
+  color: var(--text-secondary, #6b7280);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.user-form-close:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.user-form-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.user-form-card form {
+  padding: 24px;
+}
+
+.user-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+}
+
+.user-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.user-form-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #374151);
+}
+
+.user-form-field label span {
+  color: #dc2626;
+}
+
+.user-form-field input,
+.user-form-field select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-primary, #374151);
+  background: var(--input-bg, #ffffff);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.user-form-field input {
+  height: 43px;
+}
+
+.user-form-field select {
+  height: 43px;
+  cursor: pointer;
+}
+
+.user-form-field input:focus,
+.user-form-field select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.user-form-field input:disabled,
+.user-form-field select:disabled {
+  background: var(--table-header-bg, #f8fafc);
+  color: var(--text-secondary, #9ca3af);
+  cursor: not-allowed;
+}
+
+.user-form-field input::placeholder {
+  color: #9ca3af;
+}
+
+.user-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+}
+
+/* =========================================================
+   FILTER CARD
+   ========================================================= */
+
+.user-filter-card,
+.user-table-card {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.user-filter-heading {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.user-filter-heading h2,
+.user-table-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.user-filter-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 22px 24px;
+  flex-wrap: wrap;
+}
+
+.user-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 190px;
+}
+
+.user-filter-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #374151);
+}
+
+.user-filter-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-primary, #374151);
+  background: var(--input-bg, #ffffff);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+  outline: none;
+}
+
+.user-filter-field select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.user-filter-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* =========================================================
+   TABLE CARD
+   ========================================================= */
+
+.user-table-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.user-table-heading p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.user-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.user-table {
+  width: 100%;
+  min-width: 1500px;
+  border-collapse: collapse;
+}
+
+.user-table thead {
+  background: var(--table-header-bg, #f8fafc);
+}
+
+.user-table th {
+  padding: 14px 13px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+  color: var(--text-secondary, #64748b);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  white-space: nowrap;
+}
+
+.user-table td {
+  padding: 14px 13px;
+  font-size: 13px;
+  color: var(--text-primary, #374151);
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  vertical-align: middle;
+}
+
+.user-table tbody tr:hover {
+  background: var(--table-hover-bg, #f9fafb);
+}
+
+.user-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.user-name-cell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   STATUS
+   ========================================================= */
+
+.user-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.user-status-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.user-status-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* =========================================================
+   LOADING & EMPTY STATES
+   ========================================================= */
+
+.user-loading,
+.user-empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-secondary, #6b7280);
+}
+
+.user-loading {
+  font-size: 14px;
+}
+
+.user-empty h3 {
+  margin: 0 0 10px;
+  color: var(--text-primary, #374151);
+}
+
+.user-empty p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+.user-alert {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.user-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.user-alert-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.user-alert-success strong {
+  font-weight: 700;
+}
+
+/* =========================================================
+   PAGINATION
+   ========================================================= */
+
+.cms-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+  flex-wrap: wrap;
+}
+
+.cms-pagination-info {
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.cms-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cms-pagination-controls button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 6px;
+  background: var(--card-bg, #ffffff);
+  color: var(--text-primary, #374151);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cms-pagination-controls button:hover:not(:disabled) {
+  border-color: #3b82f6;
+  color: #2563eb;
+}
+
+.cms-pagination-controls button.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.cms-pagination-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .user-management-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .user-management-actions {
+    width: 100%;
+  }
+
+  .user-form-heading {
+    padding: 16px;
+  }
+
+  .user-form-card form {
+    padding: 18px;
+  }
+
+  .user-form-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .user-form-actions {
+    flex-wrap: wrap;
+  }
+
+  .user-filter-fields {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .user-filter-field {
+    width: 100%;
+  }
+
+  .user-filter-buttons {
+    width: 100%;
+  }
+
+  .user-filter-buttons button {
+    flex: 1;
+  }
+
+  .user-table-heading {
+    padding: 16px;
+  }
+
+  .cms-pagination {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-management-title h1 {
+    font-size: 22px;
+  }
+
+  .user-filter-heading {
+    padding: 16px;
+  }
+
+  .user-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .user-management-actions {
+    flex-wrap: wrap;
+  }
+
+  .cms-pagination-controls {
+    width: 100%;
+  }
+}
