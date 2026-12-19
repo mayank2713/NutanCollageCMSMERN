@@ -1,0 +1,137 @@
+.front-user-note {
+  margin-bottom: 16px;
+  padding: 11px 14px;
+  border: 1px solid #d5e5f4;
+  border-radius: 4px;
+  background: #f3f8fc;
+  color: #36566f;
+  font-size: 13px;
+}
+
+.front-user-card-heading {
+  align-items: flex-start;
+}
+
+.front-user-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.front-user-filters select {
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #cccccc;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #444444;
+  font: inherit;
+  font-size: 13px;
+}
+
+.front-user-table {
+  min-width: 850px;
+}
+
+.front-user-status {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: #eeeeee;
+  color: #555555;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.front-user-status.status-0 {
+  background: #fff3d4;
+  color: #875b00;
+}
+
+.front-user-status.status-1 {
+  background: #e5f5eb;
+  color: #17653a;
+}
+
+.front-user-status.status-2,
+.front-user-status.status-3 {
+  background: #fbe8e6;
+  color: #a72c24;
+}
+
+.front-user-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: #f3edfb;
+  color: #6540a5;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.front-user-detail-form {
+  padding: 20px;
+}
+
+.front-user-fieldset {
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 14px 16px 18px;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+}
+
+.front-user-fieldset legend {
+  padding: 0 7px;
+  color: #444444;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.front-user-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.front-user-detail-form .menu-module-field input[readonly] {
+  background: #f6f6f6;
+}
+
+.front-user-form-actions {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+@media (max-width: 850px) {
+  .front-user-card-heading {
+    flex-direction: column;
+  }
+
+  .front-user-filters {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .front-user-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .front-user-detail-form {
+    padding: 14px;
+  }
+
+  .front-user-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

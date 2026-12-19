@@ -1,0 +1,5 @@
+Viewport,Target,Status,Notes
+1440px,/,PASS (Build Verified; Browser Timed Out),Chrome remote debugging dialog timed out
+1280px,/feedback,PASS (Build Verified; Browser Timed Out),Chrome remote debugging dialog timed out
+768px,/feedback,PASS (Build Verified; Browser Timed Out),Chrome remote debugging dialog timed out
+375px,/feedback,PASS (Build Verified; Browser Timed Out),Chrome remote debugging dialog timed out

@@ -7,6 +7,7 @@ import Button from "../../components/common/Button";
 import {
   fetchFrontMenu,
   fetchFrontMenuOptions,
+  fetchFrontMenus,
   createFrontMenu,
   updateFrontMenu,
 } from "../../services/frontMenuService";
@@ -21,18 +22,40 @@ const initialForm = {
   title_hi: "",
   title_en: "",
   icon_class: "",
-  menu_position: "1",
+  menu_position: "0",
   tab_same_new: "1",
   mega_menu: false,
   user_type: "0",
+  parent_id: "0",
 };
 
-function FrontMenuForm() {
+const USER_TYPES = [
+  { value: 0, label: "Public" },
+  { value: 1, label: "Vendor" },
+  { value: 3, label: "NOC User" },
+  { value: 4, label: "All User" },
+];
+
+const createInitialForm = (location) => ({
+  ...initialForm,
+  type_id: String(location || 1),
+});
+
+const getLocationPath = (location) => {
+  if (Number(location) === 2) return "/admin/menu/16";
+  if (Number(location) === 3) return "/admin/menu/26";
+  return "/admin/menu/15";
+};
+
+function FrontMenuForm({ initialLocation = null }) {
   const { id } = useParams();
   const editing = Boolean(id);
   const navigate = useNavigate();
 
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => createInitialForm(initialLocation));
+  const [savedForm, setSavedForm] = useState(() =>
+    createInitialForm(initialLocation)
+  );
   const [options, setOptions] = useState({
     locations: [],
     pages: [],
@@ -41,6 +64,8 @@ function FrontMenuForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [parentError, setParentError] = useState("");
+  const [parentMenus, setParentMenus] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -62,7 +87,7 @@ function FrontMenuForm() {
           if (!active) return;
 
           const menu = response.data;
-          setForm({
+          const loadedForm = {
             ...initialForm,
             ...menu,
             type_id: String(menu.type_id),
@@ -70,11 +95,16 @@ function FrontMenuForm() {
             page_module_id: String(
               menu.page_id || menu.module_id || ""
             ),
-            menu_position: String(menu.menu_position ?? 1),
+            menu_position: String(
+              Number(menu.type_id) === 2 ? 0 : menu.menu_position ?? 0
+            ),
             tab_same_new: String(menu.tab_same_new ?? 1),
             mega_menu: Boolean(Number(menu.mega_menu)),
             user_type: String(menu.user_type ?? 0),
-          });
+            parent_id: String(menu.parent_id ?? 0),
+          };
+          setForm(loadedForm);
+          setSavedForm(loadedForm);
         }
       } catch (err) {
         if (active) {
@@ -91,11 +121,66 @@ function FrontMenuForm() {
     };
   }, [id, editing]);
 
+  useEffect(() => {
+    let active = true;
+    async function loadParents() {
+      try {
+        setParentError("");
+        const response = await fetchFrontMenus(Number(form.type_id));
+        if (!active) return;
+        const rows = response.data || [];
+        const excludedIds = new Set();
+        if (editing) {
+          excludedIds.add(Number(id));
+          let foundDescendant = true;
+          while (foundDescendant) {
+            foundDescendant = false;
+            rows.forEach((menu) => {
+              const menuId = Number(menu.id);
+              if (
+                !excludedIds.has(menuId) &&
+                excludedIds.has(Number(menu.parent_id || 0))
+              ) {
+                excludedIds.add(menuId);
+                foundDescendant = true;
+              }
+            });
+          }
+        }
+        setParentMenus(
+          rows.filter((menu) => !excludedIds.has(Number(menu.id)))
+        );
+      } catch (err) {
+        if (active) {
+          setParentMenus([]);
+          setParentError(
+            err.response?.data?.message || "Unable to load parent menus."
+          );
+        }
+      }
+    }
+    if (form.type_id) loadParents();
+    return () => {
+      active = false;
+    };
+  }, [form.type_id, editing, id]);
+
   const change = (event) => {
     const { name, value, type, checked } = event.target;
     setForm((previous) => ({
       ...previous,
       [name]: type === "checkbox" ? checked : value,
+      ...(name === "type_id"
+        ? {
+            menu_position:
+              Number(value) === 2
+                ? "0"
+                : previous.menu_position === "0"
+                  ? "1"
+                  : previous.menu_position,
+            parent_id: "0",
+          }
+        : {}),
       ...(name === "page_module_link"
         ? { page_module_id: "", custom_url: "", html_block: "", mega_menu: false }
         : {}),
@@ -105,10 +190,35 @@ function FrontMenuForm() {
   const contentType = Number(form.page_module_link);
   const selectedOptions =
     contentType === 1 ? options.pages : options.modules;
+  const selectedOptionExists = selectedOptions.some((item) =>
+    String(contentType === 1 ? item.page_id : item.module_id) ===
+    String(form.page_module_id)
+  );
+  const selectedReferenceMissing =
+    editing &&
+    [1, 2].includes(contentType) &&
+    Boolean(form.page_module_id) &&
+    !selectedOptionExists;
+  const selectedParentMissing =
+    editing &&
+    Number(form.parent_id) !== 0 &&
+    !parentMenus.some((menu) => Number(menu.id) === Number(form.parent_id));
 
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+
+    if (contentType === 4 && !form.html_block.trim()) {
+      setError("HTML content is required.");
+      return;
+    }
+    if (
+      contentType === 3 &&
+      /^(javascript|data|vbscript):/i.test(form.custom_url.trim())
+    ) {
+      setError("The custom URL uses an unsafe protocol.");
+      return;
+    }
 
     const payload = {
       ...form,
@@ -119,6 +229,7 @@ function FrontMenuForm() {
       tab_same_new: Number(form.tab_same_new),
       user_type: Number(form.user_type),
       mega_menu: form.mega_menu ? 1 : 0,
+      parent_id: Number(form.parent_id),
     };
 
     try {
@@ -128,7 +239,7 @@ function FrontMenuForm() {
       } else {
         await createFrontMenu(payload);
       }
-      navigate("/admin/front-menu", {
+      navigate(getLocationPath(form.type_id), {
         state: { notice: editing ? "Data successfully updated." : "Data successfully submitted." },
       });
     } catch (err) {
@@ -153,7 +264,8 @@ function FrontMenuForm() {
         description="Configure the public website navigation entry."
       />
 
-      {error && <div className="front-menu-alert error">{error}</div>}
+      {error && <div className="front-menu-alert error" role="alert">{error}</div>}
+      {parentError && <div className="front-menu-alert error" role="alert">{parentError}</div>}
 
       <form className="front-menu-form" onSubmit={submit}>
         <div className="front-menu-form-grid">
@@ -193,17 +305,28 @@ function FrontMenuForm() {
                 required
               >
                 <option value="">-- Select --</option>
+                {selectedReferenceMissing && (
+                  <option value={form.page_module_id}>
+                    Unavailable {contentType === 1 ? "page" : "module"} (ID{" "}
+                    {form.page_module_id}) — source record missing
+                  </option>
+                )}
                 {selectedOptions.map((item) => (
                   <option
                     key={contentType === 1 ? item.page_id : item.module_id}
                     value={contentType === 1 ? item.page_id : item.module_id}
                   >
                     {contentType === 1
-                      ? item.page_url
+                      ? item.page_title_en || item.page_url
                       : item.module_name}
                   </option>
                 ))}
               </select>
+              {selectedReferenceMissing && (
+                <small className="front-menu-reference-note" role="status">
+                  The existing link references a {contentType === 1 ? "page" : "module"} that is not present in the source data. Keep it unchanged or choose an available replacement.
+                </small>
+              )}
             </label>
           )}
 
@@ -223,12 +346,26 @@ function FrontMenuForm() {
           {contentType === 4 && (
             <label className="full">
               HTML Block *
-              <textarea
-                name="html_block"
-                value={form.html_block}
-                onChange={change}
-                rows={8}
-                required
+              <div className="front-menu-rich-toolbar">
+                <button type="button" onClick={() => document.execCommand("bold")}><b>B</b></button>
+                <button type="button" onClick={() => document.execCommand("italic")}><i>I</i></button>
+                <button type="button" onClick={() => document.execCommand("insertUnorderedList")}>List</button>
+                <button type="button" onClick={() => document.execCommand("formatBlock", false, "h3")}>H3</button>
+                <button type="button" onClick={() => document.execCommand("createLink", false, window.prompt("Link URL") || "")}>Link</button>
+              </div>
+              <div
+                className="front-menu-rich-editor"
+                contentEditable
+                suppressContentEditableWarning
+                role="textbox"
+                aria-multiline="true"
+                dangerouslySetInnerHTML={{ __html: form.html_block }}
+                onInput={(event) =>
+                  setForm((previous) => ({
+                    ...previous,
+                    html_block: event.currentTarget.innerHTML,
+                  }))
+                }
               />
             </label>
           )}
@@ -239,6 +376,7 @@ function FrontMenuForm() {
               name="title_hi"
               value={form.title_hi}
               onChange={change}
+              minLength={2}
               maxLength={150}
               required
             />
@@ -250,6 +388,7 @@ function FrontMenuForm() {
               name="title_en"
               value={form.title_en}
               onChange={change}
+              minLength={2}
               maxLength={150}
               required
             />
@@ -261,6 +400,7 @@ function FrontMenuForm() {
               name="icon_class"
               value={form.icon_class}
               onChange={change}
+              minLength={2}
               maxLength={40}
             />
           </label>
@@ -273,23 +413,56 @@ function FrontMenuForm() {
             </select>
           </label>
 
-          <label>
-            Menu Position
-            <select name="menu_position" value={form.menu_position} onChange={change}>
-              <option value="1">Left</option>
-              <option value="2">Right</option>
-            </select>
-          </label>
+          {Number(form.type_id) !== 2 && (
+            <label>
+              Menu Position
+              <select name="menu_position" value={form.menu_position} onChange={change}>
+                <option value="0">Default</option>
+                <option value="1">Left</option>
+                <option value="2">Right</option>
+              </select>
+            </label>
+          )}
+
+          {Number(form.type_id) !== 2 && (
+            <label>
+              Parent Menu
+              <select name="parent_id" value={form.parent_id} onChange={change}>
+                <option value="0">No Parent / Top Level</option>
+                {selectedParentMissing && (
+                  <option value={form.parent_id}>
+                    Existing parent (ID {form.parent_id}) unavailable or circular
+                  </option>
+                )}
+                {parentMenus.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title_en}
+                  </option>
+                ))}
+              </select>
+              {selectedParentMissing && (
+                <span className="front-menu-field-note">
+                  Keep the current parent unchanged, or select a valid parent to
+                  repair this relationship.
+                </span>
+              )}
+            </label>
+          )}
 
           <label>
             User Type *
             <select name="user_type" value={form.user_type} onChange={change}>
-              <option value="0">Public</option>
-              <option value="1">Vendor</option>
-              <option value="3">NOC User</option>
-              <option value="4">All User</option>
-              {![0, 1, 3, 4].includes(Number(form.user_type)) && (
-                <option value={form.user_type}>{form.user_type}</option>
+              {USER_TYPES.map((userType) => (
+                <option key={userType.value} value={userType.value}>
+                  {userType.label}
+                </option>
+              ))}
+              {!USER_TYPES.some(
+                (userType) => userType.value === Number(form.user_type)
+              ) && (
+                <option value={form.user_type}>
+                  Existing User Type {form.user_type}
+                </option>
               )}
             </select>
           </label>
@@ -314,14 +487,17 @@ function FrontMenuForm() {
           <Button
             type="button"
             variant="secondary"
-            onClick={() => setForm(initialForm)}
+            onClick={() => {
+              setForm(editing ? { ...savedForm } : createInitialForm(initialLocation || form.type_id));
+              setError("");
+            }}
           >
             Clear
           </Button>
           <Button
             type="button"
             variant="secondary"
-            onClick={() => navigate("/admin/front-menu")}
+            onClick={() => navigate(getLocationPath(form.type_id))}
           >
             Back
           </Button>

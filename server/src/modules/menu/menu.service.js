@@ -1,30 +1,13 @@
 
 import Menu from "./menu.model.js";
-import Counter from "./counter.model.js";
 import mongoose from "mongoose";
 import MenuLog from "./menuLog.model.js";
-import { getNextSequence } from "../../utils/counter.util.js";
+import {
+  getNextSequence,
+  initializeSequenceCounter,
+} from "../../utils/counter.util.js";
 
 const MENU_COUNTER_NAME = "menuId";
-
-// ============================================================
-// INITIALIZE MENU COUNTER
-// ============================================================
-
-const initializeMenuCounter = async () => {
-  const highestMenu = await Menu.findOne()
-    .sort({ id: -1 })
-    .select("id")
-    .lean();
-
-  const highestId = highestMenu?.id || 0;
-
-  await Counter.updateOne(
-    { _id: MENU_COUNTER_NAME },
-    { $max: { sequence_value: highestId } },
-    { upsert: true }
-  );
-};
 
 // ============================================================
 // CREATE MENU
@@ -35,7 +18,11 @@ export const createMenu = async (
   userId = 0,
   remoteAddress = null
 ) => {
-  await initializeMenuCounter();
+  await initializeSequenceCounter(
+    MENU_COUNTER_NAME,
+    Menu,
+    "id"
+  );
 
   const newId = await getNextSequence(MENU_COUNTER_NAME);
 
@@ -150,6 +137,12 @@ export const updateMenu = async (
       filteredData[field] = updateData[field];
     }
   });
+
+  await initializeSequenceCounter(
+    "menuLogId",
+    MenuLog,
+    "log_id"
+  );
 
   const session = await mongoose.startSession();
 
@@ -411,6 +404,12 @@ export const deleteMenuHierarchyTransactional = async (
   logCreatedBy = 0,
   remoteAddress = null
 ) => {
+  await initializeSequenceCounter(
+    "menuLogId",
+    MenuLog,
+    "log_id"
+  );
+
   const session = await mongoose.startSession();
 
   try {

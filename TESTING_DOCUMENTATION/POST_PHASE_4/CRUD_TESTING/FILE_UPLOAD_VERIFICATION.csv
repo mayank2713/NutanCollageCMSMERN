@@ -1,0 +1,4 @@
+Test Case,Endpoint,Result,Notes
+Missing Upload JSON 404 (ISS-001),GET /uploads/nonexistent-audit-file-12345.png,PASS — VERIFIED LIVE,404 application/json {"success":false,"message":"Resource not found."}
+Upload Validation & Storage Rules,POST /api/settings & /api/pages/uploads,PASS (Automated),Verified via settings.uploads.service.test.js & settings.routes.test.js
+Live File Upload Mutation,POST /api/settings/editor-images,BLOCKED,Skipped to avoid writing files to shared uploads directory

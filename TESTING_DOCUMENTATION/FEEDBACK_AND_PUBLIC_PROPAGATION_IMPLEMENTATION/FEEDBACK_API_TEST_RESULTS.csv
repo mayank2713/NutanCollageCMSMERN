@@ -1,0 +1,4 @@
+Test Case,Endpoint,Method,Result,Notes
+Empty Form Validation,/feedback,UI,PASS,HTML5 required-field validation triggered
+Missing/Invalid Captcha,/api/front-menu/public/feedback,POST,PASS,400 INVALID_CAPTCHA JSON
+Full Captcha Submission,/api/front-menu/public/feedback,POST,BLOCKED (Anti-CAPTCHA Rule),Not executed in browser per safety policy

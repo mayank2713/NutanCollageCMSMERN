@@ -1,0 +1,8 @@
+Route Pattern,Component,Sample URL Tested,Bilingual HI/EN,Status
+/,PublicWebsite,/,VERIFIED,COMPLETE — IMPLEMENTED AND VERIFIED
+/search,PublicPageSearch,/search?q=college,VERIFIED,COMPLETE — IMPLEMENTED AND VERIFIED
+/page/:slug,PublicPage,/page/about-commission,VERIFIED,COMPLETE — IMPLEMENTED AND VERIFIED
+/module/:slug,PublicModulePage,/module/photo-gallery,VERIFIED,COMPLETE — IMPLEMENTED AND VERIFIED
+/message-board/:id,PublicMessageBoardDetailPage,/message-board/details/8,VERIFIED,COMPLETE — IMPLEMENTED AND VERIFIED
+/feedback,PublicFeedbackPage,/feedback (form rendered; submit not executed),VERIFIED (Read-Only),IMPLEMENTED — LIVE VERIFICATION PENDING (Submit)
+/whats-new/:id /department/:id /service/:id /event/:id /:slug,Detail & Resolver Pages,API verified (/api/front-menu/public/resolve),VERIFIED (API/Route),COMPLETE — IMPLEMENTED AND VERIFIED

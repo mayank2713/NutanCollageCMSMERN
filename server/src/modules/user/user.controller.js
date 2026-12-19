@@ -6,7 +6,9 @@ import {
   getUserById,
   getUserHistory,
   updateUser,
+  permanentlyDeleteUser,
 } from "./user.service.js";
+import { ROLE_IDS } from "../role/rolePolicy.js";
 
 function getCurrentUserId(req) {
   return Number(
@@ -18,12 +20,20 @@ function getCurrentUserId(req) {
 }
 
 function getCurrentRoleId(req) {
+  const primaryRoleId = Number(
+    req.activePrivilege?.primary_role_id ?? 0
+  );
+
+  if (primaryRoleId === ROLE_IDS.SUPER_ADMIN) {
+    return primaryRoleId;
+  }
+
   return Number(
     req.activePrivilege?.role_id ??
-    req.user?.admin_upm_id ??
-    req.user?.roleId ??
-    req.user?.upm_id ??
-    0
+      req.user?.admin_upm_id ??
+      req.user?.roleId ??
+      req.user?.upm_id ??
+      0
   );
 }
 
@@ -58,6 +68,7 @@ export async function listUsers(req, res) {
       currentRoleId: getCurrentRoleId(req),
       roleId: req.query.roleId ?? "",
       status: req.query.status ?? "",
+      search: req.query.search ?? "",
       page: req.query.page ?? 1,
     });
 
@@ -70,7 +81,9 @@ export async function listUsers(req, res) {
   } catch (error) {
     console.error("User list error:", error);
 
-    return res.status(400).json({
+    const statusCode = getErrorStatus(error);
+
+    return res.status(statusCode).json({
       success: false,
       message: error.message || "Failed to retrieve users.",
     });
@@ -84,6 +97,7 @@ export async function exportUsersToExcel(req, res) {
       currentRoleId: getCurrentRoleId(req),
       roleId: req.query.roleId ?? "",
       status: req.query.status ?? "",
+      search: req.query.search ?? "",
     });
 
     const escapeCell = (value) => {
@@ -106,7 +120,7 @@ export async function exportUsersToExcel(req, res) {
       "Sr.No.",
       "Name",
       "Designation",
-      "User Code",
+      "Username",
       "Email",
       "Mobile",
       "User Level/Role",
@@ -166,7 +180,9 @@ export async function exportUsersToExcel(req, res) {
   } catch (error) {
     console.error("User Excel export error:", error);
 
-    return res.status(400).json({
+    const statusCode = getErrorStatus(error);
+
+    return res.status(statusCode).json({
       success: false,
       message: error.message || "Failed to export users.",
     });
@@ -188,7 +204,7 @@ export async function addUser(req, res) {
       data: user,
     });
   } catch (error) {
-    console.error("User creation error:", error);
+    console.error("User creation failed.", { code: error.code });
 
     return res.status(getErrorStatus(error)).json({
       success: false,
@@ -264,6 +280,36 @@ export async function editUser(req, res) {
     return res.status(getErrorStatus(error)).json({
       success: false,
       message: error.message || "Failed to update user.",
+    });
+  }
+}
+
+export async function deleteUserController(req, res) {
+  try {
+    const actorUserId = getCurrentUserId(req);
+    const actorPrimaryRoleId = Number(req.activePrivilege?.primary_role_id ?? 0);
+    const confirmSuperAdmin =
+      req.body?.confirmSuperAdmin === true ||
+      req.query?.confirmSuperAdmin === "true";
+
+    const result = await permanentlyDeleteUser(
+      req.params.id,
+      actorUserId,
+      actorPrimaryRoleId,
+      { confirmSuperAdmin }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "User permanently deleted.",
+      data: result,
+    });
+  } catch (error) {
+    console.error("User permanent deletion error:", error);
+
+    return res.status(getErrorStatus(error)).json({
+      success: false,
+      message: error.message || "Failed to permanently delete user.",
     });
   }
 }

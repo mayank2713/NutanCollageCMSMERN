@@ -1,0 +1,4 @@
+Issue ID,Severity,Module,Route / Endpoint,Summary,Root Cause,Recommended Fix
+ISS-001,Medium,Core Express App,/uploads/*,Missing upload file returns HTML Express error page with ENOENT,No global 4-arg error handler in server/src/app.js,Add global JSON error handler at bottom of app.js
+DEF-P2-001,Low,Frontend Routing,/admin/manage-modules/notice-board /admin/activities /admin/front-users,Direct list URLs redirect to /login,AppRoutes.jsx routes list views via /admin/menu/:menuId only,Document or add alias routes if direct URLs are desired
+DEF-P2-002,Low,External Integration,https://www.ux4g.gov.in/docsapi/track,External analytics/tracking script fails with CORS net::ERR_FAILED,Third-party server does not send Access-Control-Allow-Origin for localhost:5175,Remove or gate external ux4g tracking script in dev

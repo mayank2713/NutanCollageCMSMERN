@@ -1,0 +1,5 @@
+Role,Live Browser,Automated Tests,Overall Status
+SuperAdmin (Role 1),VERIFIED (Full Admin Master & CMS),PASS (183/183),VERIFIED
+Administrator (Role 2),BLOCKED (No Session),PASS (Unit Tests),BLOCKED — INSUFFICIENT EVIDENCE (Browser)
+Publisher (Role 3),BLOCKED (No Session),PASS (Unit Tests),BLOCKED — INSUFFICIENT EVIDENCE (Browser)
+Editor (Role 4),BLOCKED (No Session),PASS (Unit Tests),BLOCKED — INSUFFICIENT EVIDENCE (Browser)

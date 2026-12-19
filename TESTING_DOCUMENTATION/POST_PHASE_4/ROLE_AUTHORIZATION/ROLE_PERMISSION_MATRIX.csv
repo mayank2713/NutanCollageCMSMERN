@@ -1,0 +1,6 @@
+Role,Module,Sidebar Visible,Direct URL,API Access,Expected Policy,Result
+Administrator (Role 2),Admin Master (Menu/Roles/AccessList/ACL/MenuModules),BLOCKED,BLOCKED,403 (Unit Test),Explicitly denied (SuperAdmin Only),PASS — VERIFIED BY AUTOMATED TEST
+Administrator (Role 2),User Management,BLOCKED,BLOCKED,Menu-permitted scope (Unit Test),Permitted only with User Management menu permission,PASS — VERIFIED BY AUTOMATED TEST
+Administrator (Role 2),User & Role Mapping,BLOCKED,BLOCKED,Role-3 targets only (Unit Test),Limited to Role 3 and Role-3 targets,PASS — VERIFIED BY AUTOMATED TEST
+Publisher (Role 3),Manage Page / Notice Board,BLOCKED,BLOCKED,Permitted scope (Unit Test),Permitted content scope; Admin Master denied,PASS — VERIFIED BY AUTOMATED TEST
+Editor (Role 4),Manage Page / Events,BLOCKED,BLOCKED,Permitted scope (Unit Test),Permitted content scope; Admin Master denied,PASS — VERIFIED BY AUTOMATED TEST

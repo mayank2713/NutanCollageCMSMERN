@@ -1,0 +1,16 @@
+Module,HTTP Method,Endpoint,Router File,Authentication,Authorization,Read/Write
+Health,GET,/api/health,app.js,Public,None,Read
+Static Uploads,GET,/uploads/*,app.js,Public,None,Read
+Auth,GET,/api/auth/captcha,auth.routes.js,Public,None,Read
+Auth,POST,/api/auth/login,auth.routes.js,Public,None,Write (Session)
+Auth,GET,/api/auth/me,auth.routes.js,Session,Authenticated,Read
+Auth,POST,/api/auth/logout,auth.routes.js,Session,Authenticated,Write (Session)
+Auth,POST,/api/auth/forgot-password,auth.routes.js,Public,None,Write
+Auth,GET,/api/auth/reset-password/:token,auth.routes.js,Public,None,Read
+Auth,POST,/api/auth/reset-password,auth.routes.js,Public,None,Write
+Profile,GET,/api/profile,profile.routes.js,Yes,Authenticated,Read
+Profile,PUT,/api/profile,profile.routes.js,Yes,Authenticated,Write
+Profile,PUT,/api/profile/password,profile.routes.js,Yes,Authenticated,Write
+Profile,POST,/api/profile/mobile-otp,profile.routes.js,Yes,Authenticated,Write
+Profile,POST,/api/profile/mobile-otp/verify,profile.routes.js,Yes,Authenticated,Write
+Admin Master & CMS,ALL (115 endpoints),/api/menus /api/menu-modules /api/roles /api/access-list /api/acl /api/admin-mapping /api/users /api/user-role-mapping /api/front-menu /api/pages /api/masters /api/manage-modules /api/settings /api/activities /api/front-users /api/privilege-context /api/privilege-assignments,17 module routers,Yes,Role/Menu/SuperAdmin,Read & Write

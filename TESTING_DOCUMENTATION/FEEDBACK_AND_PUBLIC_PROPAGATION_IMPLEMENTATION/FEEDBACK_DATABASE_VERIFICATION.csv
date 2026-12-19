@@ -1,0 +1,2 @@
+Collection,Operation,Status,Notes
+comm_feedback,Schema & createPublicFeedback inspection,VERIFIED,Persists via frontMenu.service.js; no live record inserted due to CAPTCHA rule

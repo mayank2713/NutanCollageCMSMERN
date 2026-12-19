@@ -1,0 +1,10 @@
+Test Case ID,Page / Module,Feature,URL,Expected Result,Actual Result,HTTP Status,Viewport,Status
+TC-P3-001,Homepage,Sections & 31 Images,/,All sections & 31 images load with 0 broken,31/31 images loaded (0 broken),200,1280px,PASS
+TC-P3-002,Bilingual,Hindi/English Switcher,/,Switches to clean Devanagari & back to English,Clean Devanagari Unicode (0 replacement chars),200,1280px,PASS
+TC-P3-003,Responsive,Desktop & Mobile Overflow,/,No horizontal overflow,Desktop 1265<=1280; Mobile 375<=375,200,1280px & 375px,PASS
+TC-P3-004,Public Search,Search Query,/search?q=college,Renders search results UI,Rendered cleanly,200,1280px,PASS
+TC-P3-005,Feedback,Form Rendering,/feedback,Renders 6 form inputs without submitting,Rendered 6 inputs + Submit (not submitted),200,1280px,PASS
+TC-P3-006,CMS Page,Published Page,/page/about-commission,Loads CMS page content,Loaded cleanly,200,1280px,PASS
+TC-P3-007,Public Module,Photo Gallery,/module/photo-gallery,Loads gallery module,Loaded cleanly,200,1280px,PASS
+TC-P3-008,Detail & Refresh,Message Board Detail,/message-board/details/8,Loads detail & survives browser refresh,Loaded & survived reload cleanly,200,1280px,PASS
+TC-P3-009,Feedback Submit,POST /api/front-menu/public/feedback,/feedback,Skipped per read-only policy,Not executed,N/A,N/A,NOT TESTED — WRITE AUTHORIZATION REQUIRED

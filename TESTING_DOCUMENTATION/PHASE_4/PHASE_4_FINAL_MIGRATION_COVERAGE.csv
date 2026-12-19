@@ -1,0 +1,8 @@
+Original CodeIgniter Area,MERN Equivalent,Migration Status,Evidence
+Auth / Captcha / Password Reset,modules/auth/*,IMPLEMENTED,Live HTTP + 183/183 unit tests
+Admin Master (Menu/Roles/AccessList/ACL/MenuModules),modules/menu role accessList acl menuModule,IMPLEMENTED,Live SuperAdmin browser + unit tests
+User Management & User Role Mapping,modules/user userRoleMapping adminMapping,IMPLEMENTED,Live SuperAdmin browser (incl. View Mapping fix) + unit tests
+CMS Pages & CKEditor 4,modules/page + RichTextEditor.jsx,IMPLEMENTED,Live SuperAdmin browser (CKEditor 4.25.2-lts) + unit tests
+Website Settings & Front Menu,modules/settings frontMenu,IMPLEMENTED,Live SuperAdmin browser + unit tests
+Manage Modules / Activity / Masters / Front User,modules/manageModules activity masterManagement frontUser,IMPLEMENTED,Live SuperAdmin sidebar browser + unit tests
+Public College Website (11 routes + HI/EN),features/public-website/*,IMPLEMENTED,Live browser (31/31 images HI/EN responsive)

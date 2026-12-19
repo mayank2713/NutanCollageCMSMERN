@@ -17,7 +17,7 @@ function Topbar({ onToggleSidebar }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const { logout } = useAuth();
+  const { logout, roleName } = useAuth();
   const navigate = useNavigate();
 
   // Keep fullscreen button state synchronized with browser
@@ -78,7 +78,7 @@ function Topbar({ onToggleSidebar }) {
         </button>
 
         <div className="topbar-welcome">
-          Welcome : Administrator | Super Admin
+          Welcome: {roleName || "User"}
         </div>
       </div>
 

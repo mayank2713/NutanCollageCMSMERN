@@ -1,0 +1,15 @@
+Endpoint,Method,Unauthenticated Status,Authenticated SuperAdmin Status,Unit Test Status,Overall Status
+/api/health,GET,200,200,N/A,PASS
+/api/auth/captcha,GET,200,200,PASS,PASS
+/api/auth/me,GET,401,200,PASS,PASS
+/api/profile,GET,401,200,PASS,PASS
+/api/menus/tree,GET,401,200,PASS,PASS
+/api/roles,GET,401,200,PASS,PASS
+/api/access-list,GET,401,200,PASS,PASS
+/api/acl,GET,401,200,PASS,PASS
+/api/menu-modules,GET,401,200,PASS,PASS
+/api/users,GET,401,200,PASS,PASS
+/api/user-role-mapping,GET,401,200,PASS,PASS
+/api/settings/records,GET,401,200,PASS,PASS
+/api/pages,GET,401,200,PASS,PASS
+/uploads/nonexistent-audit-file-12345.png,GET,404 (HTML ENOENT),N/A,N/A,FAIL

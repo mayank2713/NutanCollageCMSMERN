@@ -1,0 +1,12 @@
+Page / Route,URL Tested,Component,CMS Dependency,Status
+Homepage,/,PublicWebsite,Website Settings + Front Menu + Modules,PASS
+Public Search,/search?q=college,PublicPageSearch,Manage Page,PASS
+Feedback Form,/feedback,PublicFeedbackPage,Feedback Module,PASS (Read-Only)
+CMS Page,/page/about-commission,PublicPage,Manage Page,PASS
+Photo Gallery Module,/module/photo-gallery,PublicModulePage,Manage Modules,PASS
+Message Board Detail,/message-board/details/8,PublicMessageBoardDetailPage,Manage Modules (Message Board),PASS
+What's New Detail,/whats-new/:id,PublicWhatsNewDetailPage,Manage Modules (What's New),PASS (Route Verified)
+Department Detail,/department/:id,PublicDepartmentDetailPage,Explore Departments,PASS (Route Verified)
+Service Detail,/service/:id,PublicServicePage,Services Module,PASS (Route Verified)
+Event Detail,/event/:id,PublicEventPage,Events Module,PASS (Route Verified)
+Dynamic Slug Resolver,/:slug,PublicRouteRedirect,Front Menu + Pages,PASS (API Verified)

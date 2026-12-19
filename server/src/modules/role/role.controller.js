@@ -10,10 +10,10 @@ import {
 const getUserId = (req) =>
   Number(req.user?.admin_id ?? req.user?.id ?? 0) || 0;
 
-// Always use the resolved active privilege.
-// Never default a missing role to Super Admin.
-const getCurrentRoleId = (req) => {
-  const roleId = Number(req.activePrivilege?.role_id);
+// Admin Master access is based on the database-backed primary role,
+// not the role selected for the current assignment.
+const getPrimaryRoleId = (req) => {
+  const roleId = Number(req.activePrivilege?.primary_role_id);
 
   return Number.isInteger(roleId) && roleId > 0
     ? roleId
@@ -22,7 +22,7 @@ const getCurrentRoleId = (req) => {
 
 export const listRoles = async (req, res) => {
   try {
-    const roles = await getRoleList(getCurrentRoleId(req));
+    const roles = await getRoleList(getPrimaryRoleId(req));
 
     return res.status(200).json({
       success: true,

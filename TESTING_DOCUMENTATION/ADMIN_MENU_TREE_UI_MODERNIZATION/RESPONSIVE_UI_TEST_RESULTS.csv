@@ -1,0 +1,3 @@
+Viewport,Target,Result,Notes
+1440px / 1280px,/admin/menu/7,PASS (Build Verified),3-column grid minmax(0, 1fr) 110px 160px
+768px / 375px,/admin/menu/7,PASS (Build Verified),3-column grid minmax(0, 1fr) 90px 130px

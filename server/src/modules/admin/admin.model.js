@@ -192,6 +192,11 @@ const adminSchema = new mongoose.Schema(
       select: false,
     },
 
+    must_change_password: {
+      type: Boolean,
+      default: false,
+    },
+
     password_updated_at: {
       type: Date,
       default: null,

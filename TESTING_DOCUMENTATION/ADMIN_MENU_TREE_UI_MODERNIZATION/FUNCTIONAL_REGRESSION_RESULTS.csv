@@ -1,0 +1,4 @@
+Component,Check,Result,Notes
+HierarchicalMenuTree.jsx,ID & Order columns hidden from UI,PASS,Internal row.id and row.order preserved
+npm run build,Client production build,PASS,Built cleanly
+Backend,Zero backend files modified,PASS,Verified

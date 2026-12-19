@@ -1,4 +1,4 @@
-import React, {
+import {
   useCallback,
   useEffect,
   useState,
@@ -24,6 +24,7 @@ const ROLE_FALLBACKS = {
   1: [
     { id: 2, name: "Administrator" },
     { id: 3, name: "CMS User" },
+    { id: 4, name: "Department" },
   ],
   2: [
     { id: 3, name: "CMS User" },
@@ -66,6 +67,7 @@ const UserEdit = () => {
   const [departments, setDepartments] = useState([]);
 
   const [currentRoleId, setCurrentRoleId] = useState(null);
+  const [originalRoleId, setOriginalRoleId] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -119,6 +121,7 @@ const UserEdit = () => {
         transfer_remark:
           record.transferDetails?.remark ?? "",
       });
+      setOriginalRoleId(Number(record.admin_upm_id));
     } catch (err) {
       console.error(
         "User details loading error:",
@@ -148,15 +151,18 @@ const UserEdit = () => {
         [];
 
       const activeRoleId = Number(privilege?.role_id);
+      const primaryRoleId = Number(privilege?.primary_role_id);
+      const managementRoleId =
+        primaryRoleId === 1 ? primaryRoleId : activeRoleId;
 
       if (
         Array.isArray(roleData) &&
         roleData.length
       ) {
         setRoles(roleData);
-      } else if (ROLE_FALLBACKS[activeRoleId]) {
+      } else if (ROLE_FALLBACKS[managementRoleId]) {
         setRoles(
-          ROLE_FALLBACKS[activeRoleId].map(
+          ROLE_FALLBACKS[managementRoleId].map(
             (role) => ({
               upm_id: role.id,
               upm_name: role.name,
@@ -166,10 +172,10 @@ const UserEdit = () => {
       }
 
       if (
-        Number.isInteger(activeRoleId) &&
-        activeRoleId > 0
+        Number.isInteger(managementRoleId) &&
+        managementRoleId > 0
       ) {
-        setCurrentRoleId(activeRoleId);
+        setCurrentRoleId(managementRoleId);
       }
     } catch (err) {
       console.error("Role loading error:", err);
@@ -306,8 +312,9 @@ const UserEdit = () => {
 
     if (!allowed) return true;
 
-    return allowed.some(
-      (item) => item.id === getRoleId(role)
+    return (
+      Number(originalRoleId) === getRoleId(role) ||
+      allowed.some((item) => item.id === getRoleId(role))
     );
   });
 

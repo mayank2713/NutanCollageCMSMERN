@@ -1,0 +1,5 @@
+Role,Endpoint,Expected Status,Verified Via,Result
+Administrator (Role 2),/api/menus /api/roles /api/access-list /api/acl /api/menu-modules,403 Forbidden,superAdminOnly.middleware.test.js & activePrivilege.middleware.test.js,PASS — VERIFIED BY AUTOMATED TEST
+Administrator (Role 2),/api/users,200 (with menu permission) / 403 (without),user.routes.test.js & user.service.test.js,PASS — VERIFIED BY AUTOMATED TEST
+Administrator (Role 2),/api/user-role-mapping,Role-3 scope enforced,userRoleMapping.service.test.js,PASS — VERIFIED BY AUTOMATED TEST
+Publisher / Editor,/api/menus /api/roles /api/users,403 Forbidden,activePrivilege.middleware.test.js & user.routes.test.js,PASS — VERIFIED BY AUTOMATED TEST

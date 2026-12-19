@@ -1,0 +1,3 @@
+Area,Hindi,English,Unicode Check,Status
+Homepage & Nav,मुख्य पृष्ठ हमारे बारे में,Home About Us,0 \uFFFD chars,PASS — VERIFIED LIVE
+CMS Pages,Bilingual fields,Bilingual fields,Clean rendering,PASS — VERIFIED LIVE

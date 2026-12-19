@@ -3,24 +3,97 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 
 import Admin from '../admin/admin.model.js';
-import AdminDetail from '../adminMapping/adminDetail.model.js';
 import Role from '../role/role.model.js';
 import Designation from '../adminMapping/designation.model.js';
 import PrivilegeAssignment from '../privilegeAssignment/privilegeAssignment.model.js';
+import {
+  isAssignmentAuthorizedForPrimaryRole,
+  isAssignmentDateEligible,
+} from '../privilegeAssignment/privilegeAssignment.service.js';
 import AdditionalChargeReason from './additionalChargeReason.model.js';
+import { getUserList } from '../user/user.service.js';
+import {
+  canAssignMappedRole,
+  canManageMappedTarget,
+  getAssignableMappingRoleIds,
+  getManageablePrimaryRoleIds,
+  isRoleMappingManager,
+} from '../role/rolePolicy.js';
 
 import { getNextSequence } from '../../utils/counter.util.js';
 import Counter from '../menu/counter.model.js';
 
-const MANAGER_ROLES = [1, 2];
+function assertMappingManager(currentRoleId) {
+  if (!isRoleMappingManager(currentRoleId)) {
+    throw new Error(
+      'You are not authorized to manage user role mappings.'
+    );
+  }
+}
 
-const HIERARCHY_FIELDS = [
-  'circle_id',
-  'division_id',
-  'sub_division_id',
-  'depot_id',
-  'beat_id',
-];
+async function findManageableAdmin({
+  userId,
+  currentRoleId,
+  activeOnly = false,
+}) {
+  const adminId = Number(userId);
+
+  if (!Number.isSafeInteger(adminId) || adminId < 1) {
+    throw new Error('Select a valid user.');
+  }
+
+  const admin = await Admin.findOne({
+    admin_id: adminId,
+    ...(activeOnly ? { admin_status: 1 } : {}),
+  })
+    .select('admin_id admin_upm_id admin_status')
+    .lean();
+
+  if (!admin) {
+    throw new Error('Selected user does not exist or is inactive.');
+  }
+
+  if (
+    !canManageMappedTarget(
+      currentRoleId,
+      admin.admin_upm_id
+    )
+  ) {
+    throw new Error(
+      'You are not authorized to manage this user.'
+    );
+  }
+
+  return admin;
+}
+
+async function assertAssignmentAllowedForManager({
+  assignment,
+  targetAdmin,
+  currentRoleId,
+}) {
+  if (
+    !canAssignMappedRole(
+      currentRoleId,
+      assignment.fk_upm_id
+    )
+  ) {
+    throw new Error(
+      'You are not authorized to assign this role.'
+    );
+  }
+
+  if (
+    !(await isAssignmentAuthorizedForPrimaryRole(
+      assignment,
+      targetAdmin.admin_upm_id
+    ))
+  ) {
+    throw new Error(
+      'You are not authorized to manage this privilege assignment.'
+    );
+  }
+}
 
 const asDate = (value, label) => {
   const d = new Date(value);
@@ -37,17 +110,37 @@ export async function listMappings({
   userId = '',
   status = '',
 }) {
-  if (!MANAGER_ROLES.includes(Number(currentRoleId))) {
-    throw new Error(
-      'You are not authorized to manage user role mappings.'
+  assertMappingManager(currentRoleId);
+
+  let targetAdminIds;
+
+  if (userId !== '') {
+    const target = await findManageableAdmin({
+      userId,
+      currentRoleId,
+    });
+    targetAdminIds = [Number(target.admin_id)];
+  } else {
+    const targetRoles =
+      getManageablePrimaryRoleIds(currentRoleId);
+    const targets = await Admin.find({
+      admin_upm_id: { $in: targetRoles },
+    })
+      .select('admin_id')
+      .lean();
+    targetAdminIds = targets.map((target) =>
+      Number(target.admin_id)
     );
   }
 
-  const filter = { is_delete: 0 };
-
-  if (userId) {
-    filter.fk_admin_id = Number(userId);
+  if (targetAdminIds.length === 0) {
+    return [];
   }
+
+  const filter = {
+    is_delete: 0,
+    fk_admin_id: { $in: targetAdminIds },
+  };
 
   if (status !== '') {
     filter.status = Number(status);
@@ -93,28 +186,56 @@ export async function listMappings({
   }));
 }
 
+export async function listManageableUsers({
+  currentRoleId,
+  roleId = '',
+  status = '',
+  page = 1,
+}) {
+  assertMappingManager(currentRoleId);
+
+  return getUserList({
+    currentRoleId,
+    roleId,
+    status,
+    page,
+    roleScopeOverride:
+      getManageablePrimaryRoleIds(currentRoleId),
+  });
+}
+
 export async function getMappingOptions({ currentRoleId }) {
-  if (!MANAGER_ROLES.includes(Number(currentRoleId))) {
-    throw new Error(
-      'You are not authorized to manage user role mappings.'
-    );
-  }
+  assertMappingManager(currentRoleId);
+
+  const assignableRoleIds =
+    getAssignableMappingRoleIds(currentRoleId);
+  const manageablePrimaryRoleIds =
+    getManageablePrimaryRoleIds(currentRoleId);
 
   const [users, roles, designations, reasons] =
     await Promise.all([
-      Admin.find({ admin_status: 1 })
+      Admin.find({
+        admin_status: 1,
+        admin_upm_id: { $in: manageablePrimaryRoleIds },
+      })
         .select(
           'admin_id admin_fname admin_lname admin_username'
         )
         .sort({ admin_fname: 1 })
         .lean(),
 
-      Role.find({ isdelete: 0 })
+      Role.find({
+        id: { $in: assignableRoleIds },
+        isdelete: 0,
+      })
         .select('id upm_name')
         .sort({ id: 1 })
         .lean(),
 
-      Designation.find({ designation_status: 1 })
+      Designation.find({
+        upm_id: { $in: assignableRoleIds },
+        designation_status: 1,
+      })
         .select(
           'designation_id upm_id designation_name'
         )
@@ -198,11 +319,7 @@ export async function createMapping({
   actorId,
   currentRoleId,
 }) {
-  if (!MANAGER_ROLES.includes(Number(currentRoleId))) {
-    throw new Error(
-      'You are not authorized to manage user role mappings.'
-    );
-  }
+  assertMappingManager(currentRoleId);
 
   const userId = Number(payload.user_id);
   const roleId = Number(payload.role_id);
@@ -218,12 +335,19 @@ export async function createMapping({
     );
   }
 
-  const [admin, role, designation] = await Promise.all([
-    Admin.findOne({
-      admin_id: userId,
-      admin_status: 1,
-    }).lean(),
+  if (!canAssignMappedRole(currentRoleId, roleId)) {
+    throw new Error(
+      'You are not authorized to assign this role.'
+    );
+  }
 
+  const admin = await findManageableAdmin({
+    userId,
+    currentRoleId,
+    activeOnly: true,
+  });
+
+  const [role, designation] = await Promise.all([
     Role.findOne({
       id: roleId,
       isdelete: 0,
@@ -235,12 +359,6 @@ export async function createMapping({
       designation_status: 1,
     }).lean(),
   ]);
-
-  if (!admin) {
-    throw new Error(
-      'Selected user does not exist or is inactive.'
-    );
-  }
 
   if (!role) {
     throw new Error(
@@ -412,11 +530,7 @@ export async function changeMappingStatus({
   actorId,
   currentRoleId,
 }) {
-  if (!MANAGER_ROLES.includes(Number(currentRoleId))) {
-    throw new Error(
-      'You are not authorized to manage user role mappings.'
-    );
-  }
+  assertMappingManager(currentRoleId);
 
   const record = await PrivilegeAssignment.findOne({
     id: Number(id),
@@ -430,6 +544,11 @@ export async function changeMappingStatus({
   if (![0, 1].includes(Number(status))) {
     throw new Error('Invalid mapping status.');
   }
+
+  const targetAdmin = await findManageableAdmin({
+    userId: record.fk_admin_id,
+    currentRoleId,
+  });
 
   if (Number(status) === 0) {
     if (Number(record.is_default) === 1) {
@@ -450,6 +569,33 @@ export async function changeMappingStatus({
         'The user must have at least one active role mapping.'
       );
     }
+  } else {
+    if (Number(targetAdmin.admin_status) !== 1) {
+      throw new Error(
+        'Inactive users cannot receive an active role mapping.'
+      );
+    }
+
+    await assertAssignmentAllowedForManager({
+      assignment: record,
+      targetAdmin,
+      currentRoleId,
+    });
+
+    if (!isAssignmentDateEligible(record)) {
+      throw new Error(
+        'Only currently eligible mappings can be activated.'
+      );
+    }
+
+    const role = await Role.findOne({
+      id: Number(record.fk_upm_id),
+      isdelete: 0,
+    }).lean();
+
+    if (!role) {
+      throw new Error('Selected role does not exist or is inactive.');
+    }
   }
 
   record.status = Number(status);
@@ -466,11 +612,7 @@ export async function setDefaultMapping({
   actorId,
   currentRoleId,
 }) {
-  if (!MANAGER_ROLES.includes(Number(currentRoleId))) {
-    throw new Error(
-      'You are not authorized to manage user role mappings.'
-    );
-  }
+  assertMappingManager(currentRoleId);
 
   const record = await PrivilegeAssignment.findOne({
     id: Number(id),
@@ -484,8 +626,39 @@ export async function setDefaultMapping({
     );
   }
 
+  const targetAdmin = await findManageableAdmin({
+    userId: record.fk_admin_id,
+    currentRoleId,
+    activeOnly: true,
+  });
+
+  await assertAssignmentAllowedForManager({
+    assignment: record,
+    targetAdmin,
+    currentRoleId,
+  });
+
+  if (!isAssignmentDateEligible(record, new Date(), true)) {
+    throw new Error(
+      'Only currently eligible mappings can be set as default.'
+    );
+  }
+
+  const role = await Role.findOne({
+    id: Number(record.fk_upm_id),
+    isdelete: 0,
+  }).lean();
+
+  if (!role) {
+    throw new Error('Selected role does not exist or is inactive.');
+  }
+
   await PrivilegeAssignment.updateMany(
-    { fk_admin_id: record.fk_admin_id },
+    {
+      fk_admin_id: record.fk_admin_id,
+      is_delete: 0,
+      id: { $ne: Number(id) },
+    },
     { $set: { is_default: 0 } }
   );
 
@@ -495,33 +668,30 @@ export async function setDefaultMapping({
 
   await record.save();
 
-  // Keep the legacy active-role columns synchronized
-  // with the chosen default.
-  await Admin.updateOne(
-    { admin_id: record.fk_admin_id },
-    {
-      $set: {
-        admin_upm_id: record.fk_upm_id,
-        admin_designation: record.fk_designation_id,
-      },
-    }
-  );
-
-  await AdminDetail.updateOne(
-    { fk_admin_id: record.fk_admin_id },
-    {
-      $set: {
-        fk_circle_id: record.fk_circle_id || 0,
-        division_code: record.fk_division_id || 0,
-        fk_sub_division_id:
-          record.fk_sub_division_id || 0,
-        fk_depo_id: record.fk_depot_id || 0,
-        fk_beat_id: record.fk_beat_id || 0,
-        updated_by: Number(actorId),
-        update_date: new Date(),
-      },
-    }
-  );
-
   return record.toObject();
+}
+
+export async function getAccessibleMappingDocument({
+  verificationDoc,
+  currentRoleId,
+}) {
+  assertMappingManager(currentRoleId);
+
+  const record = await PrivilegeAssignment.findOne({
+    verification_doc: verificationDoc,
+    is_delete: 0,
+  })
+    .select('fk_admin_id')
+    .lean();
+
+  if (!record) {
+    return null;
+  }
+
+  await findManageableAdmin({
+    userId: record.fk_admin_id,
+    currentRoleId,
+  });
+
+  return record;
 }

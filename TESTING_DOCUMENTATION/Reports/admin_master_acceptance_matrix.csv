@@ -1,0 +1,15 @@
+ID,Area,Acceptance check,Status,Evidence,Notes
+AM-01,Original modules,Admin Menu Role Management Access List Assign User Access Manage User and User Role Mapping source paths identified, PASS,admin_master_source_audit.md,Static source and SQL audit
+AM-02,Routes,CodeIgniter manage routes and MERN API/UI route mounts traced, PASS,admin_master_flow_map.md,No application routes modified
+AM-03,Data mapping,Role menu ACL Access List and user assignment collections mapped to original SQL tables, PASS,admin_master_database_mapping.md,Schema comparison only
+AM-04,Live data,Configured test database queried for role records assignments menus ACL Access List and departments, PASS,admin_master_database_mapping.md,Read-only; not production state
+AM-05,Super Admin,Role ID 1 checks and active assignment behavior traced end-to-end, PARTIAL,admin_master_superadmin_authorization_audit.md,Code and test DB verified; authorized browser test unavailable
+AM-06,Role mapping scope,Actor role restrictions match original role-specific assignment rules, GAP,admin_master_superadmin_authorization_audit.md,MERN mapping service exposes/accepts all active roles
+AM-07,ACL enforcement,ACL function entries are enforced by common MERN API authorization, GAP,admin_master_acl_privilege_tree_audit.md,ACL services manage records but shared active context reads upm_range
+AM-08,Privilege tree,upm_range drives active menu list and special menu ID 203 handling is preserved, PASS,admin_master_acl_privilege_tree_audit.md,Does not establish function-level authorization
+AM-09,Direct route,Authenticated user without menu ID can be blocked consistently from UI route and backend APIs, GAP,admin_master_mern_gap_report.md,ProtectedRoute does not check menu_ids; endpoint guards vary
+AM-10,Departments,Reported lookup failure is traced to authorization logic rather than missing collection data, PASS,admin_master_departments_access_denial.md,Source shows deterministic 403 unless active role ID is 2; 51 matching records in test DB
+AM-11,Role ID mapping,ID 4 consistently means the same role across constants database and MERN UI, GAP,admin_master_database_mapping.md,Constants/UI say Department while SQL and test DB say Editor
+AM-12,Browser/network,Authorized CMS session confirms observed Departments request and response, NOT VERIFIED,admin_master_departments_access_denial.md,No authorized browser session available
+AM-13,Production data,Production role and assignment records inspected read-only, NOT VERIFIED,admin_master_database_mapping.md,Only configured nutancollege_cms_test database was queried
+AM-14,No-change rule,No app code UI config schema or database records changed for this audit, PASS,admin_master_source_audit.md,Only audit reports and matrix created; pre-existing worktree changes preserved

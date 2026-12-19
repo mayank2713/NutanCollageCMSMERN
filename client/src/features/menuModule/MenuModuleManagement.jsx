@@ -1,13 +1,14 @@
-import React, {
+import {
   useCallback,
   useEffect,
   useMemo,
   useState,
 } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import ModulePageLayout from "../../components/common/ModulePageLayout";
+import ModulePageHeader from "../../components/common/ModulePageHeader";
 import Button from "../../components/common/Button";
 
 import {
@@ -21,6 +22,7 @@ const PAGE_SIZE = 10;
 
 const MenuModuleManagement = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [modules, setModules] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,6 +31,10 @@ const MenuModuleManagement = () => {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [deletingId, setDeletingId] = useState(null);
+  const [sortConfig, setSortConfig] = useState({
+    key: "module_id",
+    direction: "asc",
+  });
 
   const loadModules = useCallback(async () => {
     setLoading(true);
@@ -55,8 +61,18 @@ const MenuModuleManagement = () => {
   }, []);
 
   useEffect(() => {
-    loadModules();
+    void Promise.resolve().then(loadModules);
   }, [loadModules]);
+
+  useEffect(() => {
+    const routeNotice = location.state?.notice;
+    if (!routeNotice) return;
+
+    void Promise.resolve().then(() => {
+      setSuccess(routeNotice);
+      navigate(location.pathname, { replace: true, state: null });
+    });
+  }, [location, navigate]);
 
   const filteredModules = useMemo(() => {
     const value = search.trim().toLowerCase();
@@ -77,20 +93,83 @@ const MenuModuleManagement = () => {
     );
   }, [modules, search]);
 
+  const sortedModules = useMemo(() => {
+    const direction = sortConfig.direction === "asc" ? 1 : -1;
+    return [...filteredModules].sort((first, second) => {
+      const getValue = (item) => {
+        if (sortConfig.key === "modified_by") {
+          return item.edited_name || item.admin_name || "";
+        }
+        if (sortConfig.key === "modified_date") {
+          return item.edit_date || item.added_date || "";
+        }
+        return item[sortConfig.key] ?? "";
+      };
+      const firstValue = getValue(first);
+      const secondValue = getValue(second);
+
+      if (sortConfig.key === "module_id") {
+        return (Number(firstValue) - Number(secondValue)) * direction;
+      }
+
+      if (sortConfig.key === "modified_date") {
+        const firstDate = new Date(firstValue).getTime();
+        const secondDate = new Date(secondValue).getTime();
+        const firstTime = Number.isNaN(firstDate) ? 0 : firstDate;
+        const secondTime = Number.isNaN(secondDate) ? 0 : secondDate;
+        return (firstTime - secondTime) * direction;
+      }
+
+      return String(firstValue).localeCompare(
+        String(secondValue),
+        undefined,
+        { numeric: true, sensitivity: "base" }
+      ) * direction;
+    });
+  }, [filteredModules, sortConfig]);
+
+  const sortBy = (key) => {
+    setSortConfig((current) => ({
+      key,
+      direction:
+        current.key === key && current.direction === "asc" ? "desc" : "asc",
+    }));
+    setCurrentPage(1);
+  };
+
+  const sortHeader = (label, key) => (
+    <th
+      key={key}
+      aria-sort={
+        sortConfig.key === key
+          ? sortConfig.direction === "asc"
+            ? "ascending"
+            : "descending"
+          : "none"
+      }
+    >
+      <button
+        type="button"
+        className="menu-module-sort"
+        onClick={() => sortBy(key)}
+      >
+        {label}
+        <span aria-hidden="true">
+          {sortConfig.key !== key ? "↕" : sortConfig.direction === "asc" ? "↑" : "↓"}
+        </span>
+      </button>
+    </th>
+  );
+
   const totalPages = Math.max(
     1,
     Math.ceil(filteredModules.length / PAGE_SIZE)
   );
 
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages]);
+  const page = Math.min(currentPage, totalPages);
+  const startIndex = (page - 1) * PAGE_SIZE;
 
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-
-  const visibleModules = filteredModules.slice(
+  const visibleModules = sortedModules.slice(
     startIndex,
     startIndex + PAGE_SIZE
   );
@@ -139,16 +218,11 @@ const MenuModuleManagement = () => {
   return (
     <ModulePageLayout>
       <div className="menu-module-page">
-        <div className="menu-module-header">
-          <div>
-            <h1>Menu Modules</h1>
-            <p>
-              Manage the modules available for Front Menu
-              configuration.
-            </p>
-          </div>
-
-          <div className="menu-module-actions">
+        <ModulePageHeader
+          title="Menu Modules"
+          description="Manage the modules available for Front Menu configuration."
+          actions={
+            <div className="menu-module-actions">
             <Button
               variant="secondary"
               onClick={loadModules}
@@ -165,17 +239,18 @@ const MenuModuleManagement = () => {
             >
               + Add Menu Module
             </Button>
-          </div>
-        </div>
+            </div>
+          }
+        />
 
         {error && (
-          <div className="menu-module-alert error">
+          <div className="menu-module-alert error" role="alert">
             {error}
           </div>
         )}
 
         {success && (
-          <div className="menu-module-alert success">
+          <div className="menu-module-alert success" role="status">
             {success}
           </div>
         )}
@@ -216,12 +291,11 @@ const MenuModuleManagement = () => {
                   <thead>
                     <tr>
                       <th>S.No.</th>
-                      <th>Module Name</th>
-                      <th>Module URL</th>
-                      <th>Added By</th>
-                      <th>Added Date</th>
-                      <th>Edited By</th>
-                      <th>Edited Date</th>
+                      {sortHeader("Module Name", "module_name")}
+                      {sortHeader("Module URL", "module_url")}
+                      {sortHeader("IP Address", "remote_address")}
+                      {sortHeader("Created By", "modified_by")}
+                      {sortHeader("Created Date", "modified_date")}
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -235,13 +309,11 @@ const MenuModuleManagement = () => {
 
                         <td>{item.module_url}</td>
 
-                        <td>{item.admin_name || "—"}</td>
+                        <td>{item.remote_address || "—"}</td>
 
-                        <td>{formatDate(item.added_date)}</td>
+                        <td>{item.edited_name || item.admin_name || "—"}</td>
 
-                        <td>{item.edited_name || "—"}</td>
-
-                        <td>{formatDate(item.edit_date)}</td>
+                        <td>{formatDate(item.edit_date || item.added_date)}</td>
 
                         <td>
                           <div className="menu-module-row-actions">
@@ -290,7 +362,7 @@ const MenuModuleManagement = () => {
                 <div>
                   <button
                     type="button"
-                    disabled={currentPage === 1}
+                    disabled={page === 1}
                     onClick={() =>
                       setCurrentPage((page) => page - 1)
                     }
@@ -299,12 +371,12 @@ const MenuModuleManagement = () => {
                   </button>
 
                   <span>
-                    Page {currentPage} of {totalPages}
+                    Page {page} of {totalPages}
                   </span>
 
                   <button
                     type="button"
-                    disabled={currentPage === totalPages}
+                    disabled={page === totalPages}
                     onClick={() =>
                       setCurrentPage((page) => page + 1)
                     }

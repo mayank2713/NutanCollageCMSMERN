@@ -65,7 +65,7 @@ function handleControllerError(res, error) {
 }
 
 // --------------------------------------------------
-// GET: List all active ACL records
+// GET: List ACL records
 // --------------------------------------------------
 
 export async function listACLs(req, res) {

@@ -164,6 +164,11 @@ export const switchAssignment = async (req, res) => {
         "Privilege assignment is not currently eligible.",
       ],
 
+      ASSIGNMENT_GRANT_NOT_AUTHORIZED: [
+        403,
+        "This privilege assignment was not granted under the authorized role policy.",
+      ],
+
       ASSIGNED_ROLE_NOT_FOUND_OR_INACTIVE: [
         403,
         "Assigned role is unavailable or inactive.",
@@ -279,6 +284,11 @@ export const setDefaultAssignment = async (req, res) => {
       ASSIGNMENT_NOT_ELIGIBLE: [
         403,
         "Privilege assignment is not currently eligible.",
+      ],
+
+      ASSIGNMENT_GRANT_NOT_AUTHORIZED: [
+        403,
+        "This privilege assignment was not granted under the authorized role policy.",
       ],
 
       ASSIGNED_ROLE_NOT_FOUND_OR_INACTIVE: [

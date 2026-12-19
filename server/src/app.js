@@ -1,4 +1,4 @@
-﻿
+
 
 import "dotenv/config";
 import express from "express";
@@ -8,8 +8,11 @@ import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import session from "express-session";
 import MongoStore from "connect-mongo";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import authRoutes from "./modules/auth/auth.routes.js";
+import profileRoutes from "./modules/profile/profile.routes.js";
 import menuRoutes from "./modules/menu/menu.routes.js";
 import menuModuleRoutes from "./modules/menuModule/menuModule.routes.js";
 import roleRoutes from "./modules/role/role.routes.js";
@@ -21,10 +24,18 @@ import adminMappingRoutes from "./modules/adminMapping/adminMapping.routes.js";
 import userRoutes from "./modules/user/user.routes.js";
 import userRoleMappingRoutes from "./modules/userRoleMapping/userRoleMapping.routes.js";
 import frontMenuRoutes from "./modules/frontMenu/frontMenu.routes.js"; 
+import pageRoutes from "./modules/page/page.routes.js";
+import masterManagementRoutes from "./modules/masterManagement/masterManagement.routes.js";
+import manageModuleRoutes from "./modules/manageModules/manageModule.routes.js";
+import settingsRoutes from "./modules/settings/settings.routes.js";
+import activityRoutes from "./modules/activity/activity.routes.js";
+import frontUserRoutes from "./modules/frontUser/frontUser.routes.js";
+import logsRoutes from "./modules/logs/logs.routes.js";
 
 
 
 const app = express();
+const uploadsDirectory = fileURLToPath(new URL("../uploads/", import.meta.url));
 
 // Security headers
 app.use(helmet());
@@ -42,6 +53,17 @@ app.use(express.json({ limit: "8mb" }));
 
 // Parse form data
 app.use(express.urlencoded({ extended: true }));
+app.use(
+  "/uploads",
+  (_req, res, next) => {
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    next();
+  },
+  express.static(path.resolve(uploadsDirectory), {
+    fallthrough: false,
+    maxAge: "1d",
+  })
+);
 
 // Read cookies
 app.use(cookieParser());
@@ -97,6 +119,7 @@ app.get("/api/health", (req, res) => {
 
 // Admin modules
 app.use("/api/auth", authRoutes);
+app.use("/api/profile", profileRoutes);
 app.use("/api/menus", menuRoutes);
 app.use("/api/menu-modules", menuModuleRoutes);
 app.use("/api/roles", roleRoutes);
@@ -109,6 +132,13 @@ app.use(
   userRoleMappingRoutes
 );
 app.use("/api/front-menu", frontMenuRoutes);
+app.use("/api/pages", pageRoutes);
+app.use("/api/masters", masterManagementRoutes);
+app.use("/api/manage-modules", manageModuleRoutes);
+app.use("/api/settings", settingsRoutes);
+app.use("/api/activities", activityRoutes);
+app.use("/api/front-users", frontUserRoutes);
+app.use("/api/logs", logsRoutes);
 
 
 // Active privilege context (protected)
@@ -116,6 +146,26 @@ app.use(
   "/api/privilege-context",
   privilegeContextRoutes
 );
+
+// Global error handler
+app.use((err, _req, res, _next) => {
+  const status =
+    err?.status || err?.statusCode || (err?.code === "ENOENT" ? 404 : 500);
+  if (status >= 500) {
+    console.error("Unhandled server error:", err);
+  }
+  const message =
+    status === 404
+      ? "Resource not found."
+      : status < 500 && err?.message
+        ? err.message
+        : "Internal server error.";
+
+  return res.status(status).json({
+    success: false,
+    message,
+  });
+});
 
 export default app;
 

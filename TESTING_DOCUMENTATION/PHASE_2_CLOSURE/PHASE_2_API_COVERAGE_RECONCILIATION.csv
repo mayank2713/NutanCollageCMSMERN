@@ -1,0 +1,8 @@
+Category,Count,Classification,Notes
+Health & Public GET Endpoints,12,VERIFIED LIVE / BROWSER,200/404 verified via live HTTP & browser
+Auth Negative & Captcha Endpoints,5,VERIFIED LIVE,200/400/401 verified via live HTTP
+Protected Admin GET Endpoints (Unauthenticated),24,VERIFIED LIVE,All 24 returned 401 Authentication required
+Protected Admin GET Endpoints (SuperAdmin Browser),35+,VERIFIED BROWSER,200/304 verified across all sidebar modules
+Static Uploads Missing File,/uploads/* (1),FAIL (ISS-001),404 returns HTML Express error page with ENOENT
+Persistent Write Endpoints (POST/PUT/PATCH/DELETE),52,WRITE TEST RESTRICTED,Verified by 183/183 automated unit tests only
+Total Reconciled Individual Endpoints,129,RECONCILED,Matches 19 Express routers + /api/health + /uploads

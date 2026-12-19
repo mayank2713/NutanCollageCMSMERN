@@ -1,0 +1,7 @@
+Module,Endpoint,Method,Test Type,Result,Notes
+Manage Page,/api/pages,POST,Live Browser + DB Persistence,PASS — VERIFIED PERSISTENCE,Created ID 53 (AUDIT_CRUD_TEST_PAGE_20261218)
+Manage Page,/api/pages/53,GET,Live Browser + DB Persistence,PASS — VERIFIED PERSISTENCE,Loaded ID 53 in edit form
+Manage Page,/api/pages/53,PUT,Live Browser + DB Persistence,PASS — VERIFIED PERSISTENCE,Updated to AUDIT_CRUD_TEST_PAGE_20261218_UPDATED
+Manage Page,/api/pages/53,DELETE,Live Browser + DB Persistence,PASS — VERIFIED PERSISTENCE,Soft-deleted ID 53
+Website Settings / Front Menu / Social Links,/api/settings /api/front-menu,POST/PUT/DELETE,Protected Global Config,BLOCKED,Protected to avoid altering public college website
+User / Role / ACL / Access List,/api/users /api/roles /api/acl /api/access-list,POST/PUT/PATCH/DELETE,Protected Accounts/Permissions,BLOCKED,Protected to avoid altering real accounts/permissions

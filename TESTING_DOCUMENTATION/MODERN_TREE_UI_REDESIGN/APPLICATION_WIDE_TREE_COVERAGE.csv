@@ -1,0 +1,4 @@
+Module,Component,Tree Type,Updated,Notes
+Admin Menu Management,HierarchicalMenuTree.jsx,Sortable Hierarchical Tree,Yes,Connectors + Lucide icons + node styling
+Front Menu Management,HierarchicalMenuTree.jsx,Sortable Hierarchical Tree,Yes,Inherits shared HierarchicalMenuTree
+Role Management,RoleForm.jsx,Privilege Checkbox Tree,Preserved,Existing selection & save behavior intact

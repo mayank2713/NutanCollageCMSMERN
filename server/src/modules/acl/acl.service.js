@@ -524,7 +524,10 @@ import Role from "../role/role.model.js";
 import AccessList from "../accessList/accessList.model.js";
 import Admin from "../admin/admin.model.js";
 
-import { getNextSequence } from "../../utils/counter.util.js";
+import {
+  getNextSequence,
+  initializeSequenceCounter,
+} from "../../utils/counter.util.js";
 
 const ACL_COUNTER = "acl_id";
 const ACL_LOG_COUNTER = "acl_log_id";
@@ -747,9 +750,7 @@ async function enrichAuditUsers(records) {
 // --------------------------------------------------
 
 export async function getAllACLs() {
-  const records = await ACL.find({
-    status: 1,
-  })
+  const records = await ACL.find()
     .sort({ priviledge_id: 1 })
     .lean();
 
@@ -875,6 +876,12 @@ export async function createACL(
     );
   }
 
+  await initializeSequenceCounter(
+    ACL_COUNTER,
+    ACL,
+    "auth_id"
+  );
+
   const session = await mongoose.startSession();
 
   try {
@@ -935,6 +942,12 @@ export async function updateACL(
     verifyRoleExists(validated.priviledge_id),
     verifyModuleExists(validated.menu_id),
   ]);
+
+  await initializeSequenceCounter(
+    ACL_LOG_COUNTER,
+    ACLLog,
+    "id"
+  );
 
   const session = await mongoose.startSession();
 
@@ -1010,6 +1023,12 @@ export async function deleteACL(
   currentUserId = 0
 ) {
   const authId = validatePositiveId(id, "ACL ID");
+
+  await initializeSequenceCounter(
+    ACL_LOG_COUNTER,
+    ACLLog,
+    "id"
+  );
 
   const session = await mongoose.startSession();
 

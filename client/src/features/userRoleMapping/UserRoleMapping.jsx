@@ -51,7 +51,9 @@ export default function UserRoleMapping() {
       if (filters.roleId) params.roleId = filters.roleId;
       if (filters.status !== '') params.status = filters.status;
 
-      const response = await api.get('/users', { params });
+      const response = await api.get('/user-role-mapping/users', {
+        params,
+      });
 
       setUsers(response.data?.data || []);
       setPagination(response.data?.pagination || {

@@ -1,0 +1,7 @@
+Test,Expected Result,Actual Result,Status
+Open /feedback,Feedback form renders,Rendered 6 inputs + CAPTCHA + Submit,PASS
+Refresh /feedback,Form still renders,Form rendered cleanly after reload,PASS
+Direct URL navigation,Form renders,Form rendered cleanly,PASS
+CAPTCHA display,Works,CAPTCHA SVG loaded,PASS
+Empty form submission,Validation works,HTML5 required-field validation triggered,PASS
+Backend endpoint,Remains protected,400 INVALID_CAPTCHA on missing/invalid CAPTCHA,PASS

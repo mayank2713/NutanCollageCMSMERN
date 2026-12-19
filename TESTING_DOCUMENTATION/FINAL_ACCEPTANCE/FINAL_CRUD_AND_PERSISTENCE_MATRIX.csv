@@ -1,0 +1,4 @@
+Module,Create,Read,Update,Delete,Evidence
+Manage Page (/api/pages),PASS (ID 53),PASS (ID 53),PASS (ID 53),PASS (Soft-delete ID 53),Live SuperAdmin Browser + DB
+Other CMS Modules & Global Config,BLOCKED,PASS (Live),BLOCKED,BLOCKED,Automated Unit Tests Only
+Live File Uploads (/uploads/*),BLOCKED,PASS (404 JSON verified),NOT APPLICABLE,BLOCKED,Automated Unit Tests + ISS-001 Live Check

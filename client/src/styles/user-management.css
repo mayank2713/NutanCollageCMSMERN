@@ -169,6 +169,37 @@
   color: #9ca3af;
 }
 
+.user-password-input {
+  position: relative;
+  width: 100%;
+}
+
+.user-password-input input {
+  padding-right: 44px;
+}
+
+.user-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.user-password-toggle:hover {
+  color: var(--text-primary, #374151);
+}
+
 .user-form-actions {
   display: flex;
   align-items: center;
@@ -176,6 +207,36 @@
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--border-color, #e5e7eb);
+}
+
+.user-form-hint {
+  margin: 14px 0 0;
+  color: var(--text-secondary, #6b7280);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.master-maintenance-form {
+  padding: 24px;
+}
+
+.master-search {
+  width: min(280px, 100%);
+}
+
+.master-search input,
+.master-search select {
+  height: 42px;
+}
+
+.master-table {
+  min-width: 980px;
+}
+
+.master-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* =========================================================
@@ -226,7 +287,8 @@
   color: var(--text-primary, #374151);
 }
 
-.user-filter-field select {
+.user-filter-field select,
+.user-filter-field input {
   width: 100%;
   box-sizing: border-box;
   padding: 11px 13px;
@@ -239,7 +301,8 @@
   outline: none;
 }
 
-.user-filter-field select:focus {
+.user-filter-field select:focus,
+.user-filter-field input:focus {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
 }

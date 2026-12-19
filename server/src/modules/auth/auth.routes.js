@@ -5,6 +5,8 @@ import {
   getCurrentUser,
   logout,
   forgotPassword,
+  forgotPasswordByUsername,
+  deliverUsernamePasswordReset,
   validatePasswordResetToken,
   resetPassword,
 } from "./auth.controller.js";
@@ -24,6 +26,8 @@ router.get("/me", getCurrentUser);
 router.post("/logout", logout);
 // Forgot Password
 router.post("/forgot-password", forgotPassword);
+router.post("/forgot-password/username", forgotPasswordByUsername);
+router.post("/forgot-password/username/deliver", deliverUsernamePasswordReset);
 
 // Validate reset link
 router.get("/reset-password/:token", validatePasswordResetToken);

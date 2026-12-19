@@ -1,6 +1,7 @@
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 
 import ModulePageLayout from "../../components/common/ModulePageLayout";
 import Button from "../../components/common/Button";
@@ -12,6 +13,7 @@ import {
   fetchDesignations,
   fetchDepartments,
   fetchActivePrivilege,
+  deleteUser,
 } from "../../services/userService";
 
 import { fetchRoles } from "../../services/roleService";
@@ -25,6 +27,7 @@ const ROLE_FALLBACKS = {
   1: [
     { id: 2, name: "Administrator" },
     { id: 3, name: "CMS User" },
+    { id: 4, name: "Department" },
   ],
   2: [
     { id: 3, name: "CMS User" },
@@ -37,13 +40,19 @@ const ROLE_FALLBACKS = {
 const INITIAL_FORM = {
   fname: "",
   lname: "",
+  username: "",
   email: "",
   mob: "",
   pid: "",
   designation: "",
   eid: "",
   department: "",
+  temporaryPassword: "",
+  confirmTemporaryPassword: "",
 };
+
+const PASSWORD_PATTERN =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[0-9a-zA-Z!@#$%^&*?~]{6,20}$/;
 
 const UserManagement = () => {
   const navigate = useNavigate();
@@ -51,9 +60,17 @@ const UserManagement = () => {
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [currentRoleId, setCurrentRoleId] = useState(null);
+  const [canCreateUser, setCanCreateUser] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deletingUser, setDeletingUser] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [confirmSuperAdminDelete, setConfirmSuperAdminDelete] = useState(false);
 
   const [roleId, setRoleId] = useState("");
   const [status, setStatus] = useState("");
+  const [searchText, setSearchText] = useState("");
+  const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
   const [pagination, setPagination] = useState({
@@ -70,6 +87,9 @@ const UserManagement = () => {
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
+  const [showTemporaryPassword, setShowTemporaryPassword] = useState(false);
+  const [showConfirmTemporaryPassword, setShowConfirmTemporaryPassword] =
+    useState(false);
 
   const [designations, setDesignations] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -108,14 +128,25 @@ const UserManagement = () => {
     try {
       const privilege = await fetchActivePrivilege();
       const activeRoleId = Number(privilege?.role_id);
+      const primaryRoleId = Number(privilege?.primary_role_id);
+      const managementRoleId =
+        primaryRoleId === 1 ? primaryRoleId : activeRoleId;
 
-      if (Number.isInteger(activeRoleId) && activeRoleId > 0) {
-        setCurrentRoleId(activeRoleId);
+      if (Number.isInteger(managementRoleId) && managementRoleId > 0) {
+        setCurrentRoleId(managementRoleId);
+        setIsSuperAdmin(primaryRoleId === 1);
+        const hasUserManagementMenu =
+          Array.isArray(privilege?.menu_ids) &&
+          privilege.menu_ids.some((id) => Number(id) === 4);
+        setCanCreateUser(
+          managementRoleId === 1 ||
+          (managementRoleId === 2 && hasUserManagementMenu)
+        );
 
         setRoles((previous) => {
           if (previous.length) return previous;
 
-          return (ROLE_FALLBACKS[activeRoleId] || []).map((role) => ({
+          return (ROLE_FALLBACKS[managementRoleId] || []).map((role) => ({
             id: role.id,
             upm_id: role.id,
             upm_name: role.name,
@@ -135,6 +166,7 @@ const UserManagement = () => {
       const response = await fetchUsers({
         roleId,
         status,
+        search,
         page: currentPage,
       });
 
@@ -159,7 +191,7 @@ const UserManagement = () => {
     } finally {
       setLoading(false);
     }
-  }, [roleId, status, currentPage]);
+  }, [roleId, status, search, currentPage]);
 
   useEffect(() => {
     loadRoles();
@@ -270,17 +302,36 @@ const UserManagement = () => {
 
     return allowed.some((item) => item.id === getRoleId(role));
   });
+  const visibleFilterRoles = roles.filter((role) => {
+    const filterRoleIds =
+      currentRoleId === 1
+        ? [1, 2, 3, 4]
+        : currentRoleId === 2
+          ? [3, 4, 5, 6]
+          : [];
+
+    return filterRoleIds.includes(getRoleId(role));
+  });
 
   const handleSearch = () => {
+    const nextSearch = searchText.trim();
     setCurrentPage(1);
+    if (nextSearch === search && currentPage === 1) {
+      loadUsers();
+    }
+    setSearch(nextSearch);
 
-    if (currentPage === 1) loadUsers();
   };
 
   const handleClear = () => {
+    const hasFilters =
+      roleId || status || search || searchText || currentPage !== 1;
     setRoleId("");
     setStatus("");
+    setSearchText("");
+    setSearch("");
     setCurrentPage(1);
+    if (!hasFilters) loadUsers();
   };
 
     const handleExportExcel = async () => {
@@ -290,6 +341,7 @@ const UserManagement = () => {
       const blob = await exportUsersToExcel({
         roleId,
         status,
+        search,
       });
 
       const downloadUrl = window.URL.createObjectURL(
@@ -339,6 +391,8 @@ const UserManagement = () => {
 
   const resetForm = () => {
     setForm(INITIAL_FORM);
+    setShowTemporaryPassword(false);
+    setShowConfirmTemporaryPassword(false);
     setDesignations([]);
     setDepartments([]);
     setFormError("");
@@ -364,6 +418,40 @@ const UserManagement = () => {
     navigate(`/admin/users/${user.admin_id}/edit`);
   };
 
+  const openDeleteModal = (user) => {
+    setDeleteTarget(user);
+    setDeleteError("");
+    setConfirmSuperAdminDelete(false);
+  };
+
+  const closeDeleteModal = () => {
+    if (deletingUser) return;
+    setDeleteTarget(null);
+    setDeleteError("");
+    setConfirmSuperAdminDelete(false);
+  };
+
+  const handleConfirmDeleteUser = async () => {
+    if (!deleteTarget || deletingUser) return;
+    setDeletingUser(true);
+    setDeleteError("");
+    try {
+      await deleteUser(deleteTarget.admin_id, {
+        confirmSuperAdmin: confirmSuperAdminDelete,
+      });
+      setDeleteTarget(null);
+      setConfirmSuperAdminDelete(false);
+      setSuccess("User permanently deleted.");
+      await loadUsers(currentPage, filters);
+    } catch (err) {
+      setDeleteError(
+        err.response?.data?.message || "Failed to permanently delete user."
+      );
+    } finally {
+      setDeletingUser(false);
+    }
+  };
+
   const handleCreateUser = async (event) => {
     event.preventDefault();
 
@@ -373,6 +461,11 @@ const UserManagement = () => {
 
     if (!form.fname.trim() || !form.lname.trim()) {
       setFormError("Please enter the first name and last name.");
+      return;
+    }
+
+    if (!form.username.trim()) {
+      setFormError("Please enter a username.");
       return;
     }
 
@@ -391,17 +484,32 @@ const UserManagement = () => {
       return;
     }
 
+    if (!PASSWORD_PATTERN.test(form.temporaryPassword)) {
+      setFormError(
+        "Temporary password must be 6–20 characters and include an uppercase letter, a lowercase letter and a number."
+      );
+      return;
+    }
+
+    if (form.temporaryPassword !== form.confirmTemporaryPassword) {
+      setFormError("Temporary passwords do not match.");
+      return;
+    }
+
     setSaving(true);
 
     try {
       const payload = {
         fname: form.fname.trim(),
         lname: form.lname.trim(),
+        username: form.username.trim(),
         email: form.email.trim(),
         mob: form.mob.trim(),
         pid: Number(form.pid),
         designation: Number(form.designation),
         eid: form.eid.trim(),
+        temporaryPassword: form.temporaryPassword,
+        confirmTemporaryPassword: form.confirmTemporaryPassword,
         ...(Number(form.pid) === 4
           ? { department: Number(form.department) }
           : {}),
@@ -426,8 +534,6 @@ const UserManagement = () => {
 
       await loadUsers();
     } catch (err) {
-      console.error("User creation error:", err);
-
       setFormError(
         err.response?.data?.message ||
         err.message ||
@@ -543,9 +649,11 @@ const UserManagement = () => {
           </div>
 
           <div className="user-management-actions">
-            <Button variant="primary" onClick={openAddForm}>
-              Add User
-            </Button>
+            {canCreateUser && (
+              <Button variant="primary" onClick={openAddForm}>
+                Add User
+              </Button>
+            )}
 
             <Button
               variant="secondary"
@@ -579,20 +687,18 @@ const UserManagement = () => {
 
             {createdCredentials.admin_username && (
               <div>
-                User Code: {createdCredentials.admin_username}
+                Username: {createdCredentials.admin_username}
               </div>
             )}
 
-            {createdCredentials.temporaryPassword && (
-              <div>
-                Temporary Password:{" "}
-                <strong>
-                  {createdCredentials.temporaryPassword}
-                </strong>
-              </div>
+            {createdCredentials.must_change_password && (
+              <p>Password change is required at first login.</p>
             )}
 
-            <p>Store the temporary credentials securely.</p>
+            <p>
+              The temporary password is not returned. Share the password
+              entered in the form through an approved secure channel.
+            </p>
           </div>
         )}
 
@@ -658,6 +764,24 @@ const UserManagement = () => {
                 </div>
 
                 <div className="user-form-field">
+                  <label htmlFor="user-username">
+                    Username <span>*</span>
+                  </label>
+                  <input
+                    id="user-username"
+                    name="username"
+                    type="text"
+                    value={form.username}
+                    onChange={handleFormChange}
+                    maxLength={100}
+                    required
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                  />
+                </div>
+
+                <div className="user-form-field">
                   <label htmlFor="user-email">
                     Email Address <span>*</span>
                   </label>
@@ -689,6 +813,85 @@ const UserManagement = () => {
                     required
                     autoComplete="tel"
                   />
+                </div>
+
+                <div className="user-form-field">
+                  <label htmlFor="user-temporary-password">
+                    Temporary Password <span>*</span>
+                  </label>
+                  <div className="user-password-input">
+                    <input
+                      id="user-temporary-password"
+                      name="temporaryPassword"
+                      type={showTemporaryPassword ? "text" : "password"}
+                      value={form.temporaryPassword}
+                      onChange={handleFormChange}
+                      minLength={6}
+                      maxLength={20}
+                      required
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      className="user-password-toggle"
+                      onClick={() =>
+                        setShowTemporaryPassword((visible) => !visible)
+                      }
+                      aria-label={
+                        showTemporaryPassword
+                          ? "Hide temporary password"
+                          : "Show temporary password"
+                      }
+                    >
+                      {showTemporaryPassword ? (
+                        <EyeOff size={17} aria-hidden="true" />
+                      ) : (
+                        <Eye size={17} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="user-form-field">
+                  <label htmlFor="user-confirm-temporary-password">
+                    Confirm Temporary Password <span>*</span>
+                  </label>
+                  <div className="user-password-input">
+                    <input
+                      id="user-confirm-temporary-password"
+                      name="confirmTemporaryPassword"
+                      type={
+                        showConfirmTemporaryPassword ? "text" : "password"
+                      }
+                      value={form.confirmTemporaryPassword}
+                      onChange={handleFormChange}
+                      minLength={6}
+                      maxLength={20}
+                      required
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      className="user-password-toggle"
+                      onClick={() =>
+                        setShowConfirmTemporaryPassword((visible) => !visible)
+                      }
+                      aria-label={
+                        showConfirmTemporaryPassword
+                          ? "Hide password confirmation"
+                          : "Show password confirmation"
+                      }
+                    >
+                      {showConfirmTemporaryPassword ? (
+                        <EyeOff size={17} aria-hidden="true" />
+                      ) : (
+                        <Eye size={17} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                  <p className="user-form-hint">
+                    Use 6–20 characters with uppercase, lowercase and a number.
+                  </p>
                 </div>
 
                 <div className="user-form-field">
@@ -825,6 +1028,18 @@ const UserManagement = () => {
 
           <div className="user-filter-fields">
             <div className="user-filter-field">
+              <label htmlFor="user-search-filter">Search</label>
+              <input
+                id="user-search-filter"
+                type="search"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                maxLength={100}
+                placeholder="Name, username, email or mobile"
+              />
+            </div>
+
+            <div className="user-filter-field">
               <label htmlFor="user-role-filter">Role</label>
               <select
                 id="user-role-filter"
@@ -833,7 +1048,7 @@ const UserManagement = () => {
               >
                 <option value="">All Roles</option>
 
-                {visibleRoles.map((role) => {
+                {visibleFilterRoles.map((role) => {
                   const id = getRoleId(role);
 
                   return (
@@ -910,7 +1125,7 @@ const UserManagement = () => {
                       <th>S.No.</th>
                       <th>Name</th>
                       <th>Designation</th>
-                      <th>User Code</th>
+                      <th>Username</th>
                       <th>Email</th>
                       <th>Mobile</th>
                       <th>User Level / Role</th>
@@ -964,13 +1179,34 @@ const UserManagement = () => {
                         </td>
 
                         <td>
-                          <button
-                            type="button"
-                            className="user-edit-button"
-                            onClick={() => handleEditUser(user)}
-                          >
-                            Edit
-                          </button>
+                          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                            <button
+                              type="button"
+                              className="user-edit-button"
+                              onClick={() => handleEditUser(user)}
+                            >
+                              Edit
+                            </button>
+                            {isSuperAdmin && (
+                              <button
+                                type="button"
+                                className="user-delete-button"
+                                style={{
+                                  backgroundColor: "#dc2626",
+                                  color: "#ffffff",
+                                  border: "none",
+                                  borderRadius: "4px",
+                                  padding: "6px 10px",
+                                  cursor: "pointer",
+                                  fontSize: "12px",
+                                  fontWeight: 600,
+                                }}
+                                onClick={() => openDeleteModal(user)}
+                              >
+                                Delete
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -1096,6 +1332,109 @@ const UserManagement = () => {
           </div>
         )}
       </div>
+
+      {deleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-user-modal-title"
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "rgba(15, 23, 42, 0.55)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              borderRadius: "10px",
+              maxWidth: "460px",
+              width: "100%",
+              padding: "22px",
+              boxShadow: "0 20px 25px -5px rgba(0,0,0,0.15)",
+            }}
+          >
+            <h3 id="delete-user-modal-title" style={{ margin: "0 0 10px", color: "#991b1b" }}>
+              Confirm Permanent User Deletion
+            </h3>
+            <p style={{ margin: "0 0 14px", fontSize: "14px", color: "#334155" }}>
+              This action permanently deletes this user and cannot be undone.
+            </p>
+            <div
+              style={{
+                backgroundColor: "#f8fafc",
+                border: "1px solid #e2e8f0",
+                borderRadius: "6px",
+                padding: "12px",
+                marginBottom: "14px",
+                fontSize: "13px",
+                lineHeight: 1.6,
+              }}
+            >
+              <div><strong>Name:</strong> {[deleteTarget.admin_fname, deleteTarget.admin_lname].filter(Boolean).join(" ") || "—"}</div>
+              <div><strong>Username:</strong> {deleteTarget.admin_username || "—"}</div>
+              <div><strong>Employee ID:</strong> {deleteTarget.emp_id || "—"}</div>
+              <div><strong>Role:</strong> {deleteTarget.role_name || "—"}</div>
+            </div>
+            {Number(deleteTarget.admin_upm_id) === 1 && (
+              <label style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "12px", fontSize: "13px" }}>
+                <input
+                  type="checkbox"
+                  checked={confirmSuperAdminDelete}
+                  onChange={(e) => setConfirmSuperAdminDelete(e.target.checked)}
+                  disabled={deletingUser}
+                />
+                <span>I confirm permanent deletion of this SuperAdmin account.</span>
+              </label>
+            )}
+            {deleteError && (
+              <div style={{ color: "#b91c1c", fontSize: "13px", marginBottom: "12px" }}>
+                {deleteError}
+              </div>
+            )}
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+              <button
+                type="button"
+                onClick={closeDeleteModal}
+                disabled={deletingUser}
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: "6px",
+                  border: "1px solid #cbd5e1",
+                  background: "#ffffff",
+                  cursor: deletingUser ? "not-allowed" : "pointer",
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteUser}
+                disabled={
+                  deletingUser ||
+                  (Number(deleteTarget.admin_upm_id) === 1 && !confirmSuperAdminDelete)
+                }
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: "6px",
+                  border: "none",
+                  background: "#dc2626",
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  cursor: deletingUser ? "not-allowed" : "pointer",
+                }}
+              >
+                {deletingUser ? "Deleting..." : "Permanently Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </ModulePageLayout>
   );
 };

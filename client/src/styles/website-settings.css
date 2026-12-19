@@ -1,0 +1,113 @@
+.website-settings-table {
+  min-width: 760px;
+}
+
+.website-settings-table th button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.website-settings-table th button:hover,
+.website-settings-table th button:focus-visible {
+  color: var(--orange-active, #ed813e);
+  outline: 0;
+}
+
+.website-settings-image-preview {
+  display: block;
+  width: 100px;
+  height: 100px;
+  margin-top: 10px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 6px;
+  background: var(--table-header-bg, #f8fafc);
+  object-fit: contain;
+}
+
+.website-settings-editors {
+  display: grid;
+  gap: 24px;
+  margin-top: 26px;
+}
+
+.website-settings-editors .page-editor-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.website-settings-editors .page-editor-field > label {
+  color: var(--text-primary, #374151);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.website-settings-editors .page-editor-field > label span {
+  color: #dc2626;
+}
+
+.website-settings-editors .page-editor-field > small {
+  color: var(--text-secondary, #6b7280);
+  font-size: 12px;
+}
+
+.website-settings-editors .page-editor-field .cke {
+  max-width: 100%;
+}
+
+.website-settings-editors .page-editor-field > textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 10px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.website-settings-editors .page-editor-error {
+  margin: 0;
+  color: #991b1b;
+  font-size: 13px;
+}
+
+.website-settings-clear-form {
+  padding: 24px;
+}
+
+.website-settings-clear-form .user-form-field select {
+  max-width: 560px;
+}
+
+.website-settings-load-alert {
+  margin: 20px 20px 0;
+}
+
+.website-settings-load-error {
+  padding-top: 24px;
+}
+
+.website-settings-load-error h2 {
+  margin: 0 0 10px;
+  color: var(--text-primary, #374151);
+  font-size: 18px;
+}
+
+.website-settings-load-error p {
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .website-settings-clear-form {
+    padding: 18px;
+  }
+}

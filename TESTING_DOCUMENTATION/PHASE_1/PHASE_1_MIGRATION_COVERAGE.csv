@@ -1,0 +1,14 @@
+Original CodeIgniter Feature,Original Controller(s),MERN Implementation,Migration Status,Notes
+Auth & Captcha & Password Reset,Authuser.php,modules/auth/*,IMPLEMENTED,Session + svg-captcha + reset token
+Admin Menu & Hierarchy,Adminmenu.php,modules/menu/*,IMPLEMENTED,SuperAdmin only
+Role Management & Privilege Tree,Group.php Userprivilege.php,modules/role/*,IMPLEMENTED,SuperAdmin only
+Access List & ACL,Accesslist.php Acl.php,modules/accessList/* modules/acl/*,IMPLEMENTED,SuperAdmin only
+User Management & History,User.php,modules/user/*,IMPLEMENTED,Role-scoped + Excel export
+User & Role Mapping,UserRoleMapping.php,modules/userRoleMapping/*,IMPLEMENTED,View Mapping route fixed in AppRoutes.jsx
+Website Settings & Uploads,Settings.php Commonsetting.php,modules/settings/*,IMPLEMENTED,Logo/favicon + CKEditor uploads
+Manage Pages & CKEditor,Page.php,modules/page/*,IMPLEMENTED,Bilingual pages + CKEditor 4
+Front Menu & Public Website,Frontmenu.php Home.php Page.php,modules/frontMenu/* public-website/*,IMPLEMENTED,10 public endpoints + 11 public routes
+Manage Modules (Notices/Events/Gallery/etc.),Noticeboard.php Events.php Gallerymaster.php News.php Circular.php Rti.php Actsrule.php,modules/manageModules/*,IMPLEMENTED,Unified moduleKey architecture
+Manage Activity & Budgets,Activity.php Activityprogress.php Actionplan.php,modules/activity/*,IMPLEMENTED,Overview + records + budgets
+Master Management & Portal Maintenance,Location.php Contactcategory.php Contactdesignation.php Maintanencemode.php,modules/masterManagement/*,IMPLEMENTED,Restore + permanent delete
+Front Users,Frontuser.php,modules/frontUser/*,IMPLEMENTED,List + detail + status

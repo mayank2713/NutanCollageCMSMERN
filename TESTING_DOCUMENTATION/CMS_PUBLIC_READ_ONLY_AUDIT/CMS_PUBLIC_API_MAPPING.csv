@@ -1,0 +1,12 @@
+Method,Public Endpoint,Collection,HTTP Status,Status
+GET,/api/front-menu/public/site,comm_settings comm_social,200,PASS — VERIFIED LIVE
+GET,/api/front-menu/public/1,tbl_menus,200,PASS — VERIFIED LIVE
+GET,/api/front-menu/public/2,tbl_menus,200,PASS — VERIFIED LIVE
+GET,/api/front-menu/public/3,tbl_menus,200,PASS — VERIFIED LIVE
+GET,/api/front-menu/public/page/:slug,tbl_pages,200,PASS — VERIFIED LIVE
+GET,/api/front-menu/public/module/:slug,Manage Modules collections,200,PASS — VERIFIED LIVE
+GET,/api/front-menu/public/record/:moduleKey/:id,Manage Modules collections,200,PASS — VERIFIED LIVE
+GET,/api/front-menu/public/resolve,tbl_menus tbl_pages,200,PASS — API AND DATABASE VERIFIED
+GET,/api/pages/public/default,tbl_pages,200,PASS — VERIFIED LIVE
+GET,/api/pages/public/search,tbl_pages,200,PASS — VERIFIED LIVE
+POST,/api/front-menu/public/feedback,comm_feedback,N/A,NOT VERIFIED — WRITE TEST PROHIBITED

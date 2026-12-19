@@ -1,0 +1,6 @@
+Collection,DB Value,Public API Value,Browser Rendered,Status
+comm_settings,id=1,settings.id=1,Header/Footer rendered,PASS — VERIFIED LIVE
+comm_social,4 active links,socialLinks.length=4,Social icons rendered,PASS — VERIFIED LIVE
+tbl_menus,14 top menu items,data.length=14,20 nav links rendered,PASS — VERIFIED LIVE
+tbl_pages,page_id=1 (21 active),page_id=1,Bilingual HI/EN rendered,PASS — VERIFIED LIVE
+comm_messages,id=8,record id=8,/message-board/details/8 rendered,PASS — VERIFIED LIVE

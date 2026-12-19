@@ -18,6 +18,7 @@ router.get(
         privilege: {
           assignment_id: req.activePrivilege.assignment_id,
           role_id: req.activePrivilege.role_id,
+          primary_role_id: req.activePrivilege.primary_role_id,
           role_name: req.activePrivilege.role_name,
           role_description: req.activePrivilege.role_description,
           scope: req.activePrivilege.scope,

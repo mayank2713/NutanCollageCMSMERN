@@ -1,0 +1,4 @@
+Policy Area,Original CodeIgniter,MERN Implementation,Status
+SuperAdmin Primary Role,Role 1 unrestricted,superAdminOnlyMiddleware checks primary_role_id === 1,IMPLEMENTED
+Administrator Scope,Restricted from Admin Master; limited User Management,rolePolicy.js + user.routes.js + userRoleMapping.service.js,IMPLEMENTED
+Publisher & Editor Scope,Content-only access per ACL,activePrivilegeMiddleware + menu-level guards,IMPLEMENTED

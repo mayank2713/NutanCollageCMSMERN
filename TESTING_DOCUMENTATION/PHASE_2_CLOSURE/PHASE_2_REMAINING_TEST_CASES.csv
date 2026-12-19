@@ -1,0 +1,9 @@
+Test Case ID,Module,Sidebar Route,Expected Result,Actual Result,Status
+TC-P2C-001,Manage Modules (Notice Board),/admin/menu/23,Loads notice board records,Loaded 4 record(s) found (200/304),PASS
+TC-P2C-002,Manage Modules (Events),/admin/menu/363,Loads event records,Loaded 3 record(s) found (200/304),PASS
+TC-P2C-003,Master Management (Portal Maintenance),/admin/menu/345,Loads portal maintenance status,Loaded Current Portal Status (200/304),PASS
+TC-P2C-004,Master Management (Contact Category),/admin/menu/339,Loads contact categories,Loaded 1 record(s) shown (200/304),PASS
+TC-P2C-005,Manage Activity,/admin/menu/301,Loads activity overview,Loaded activity overview & Sankalp Head filter (200/304),PASS
+TC-P2C-006,Front User,/admin/menu/297,Loads front users list,Loaded View User list (200/304),PASS
+TC-P2C-007,Social Links,/admin/menu/343,Loads configured social links,Loaded 11 configured link(s) (200/304),PASS
+TC-P2C-008,Write Operations,All POST/PUT/PATCH/DELETE,Skipped per read-only policy,Not executed,NOT TESTED — WRITE AUTHORIZATION REQUIRED

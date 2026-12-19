@@ -1,0 +1,5 @@
+Module,Field,MERN Component,Status
+Manage Page,description_hi / description_en,PageForm.jsx -> RichTextEditor.jsx,FIXED (CKEDITOR_BASEPATH + versionCheck: false)
+Explore Departments,description_hi / description_en,ManageModuleForm.jsx -> RichTextEditor.jsx,FIXED (added explore-departments to richText)
+Events & Admin News,description_hi / description_en,ManageModuleForm.jsx -> RichTextEditor.jsx,FIXED (inherits RichTextEditor.jsx)
+Website Settings,description_hi / description_en,WebsiteSettingsEdit.jsx -> RichTextEditor.jsx,FIXED (inherits RichTextEditor.jsx)

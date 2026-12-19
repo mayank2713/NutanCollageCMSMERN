@@ -9,6 +9,8 @@ node_modules/
 # Build files
 dist/
 build/
+client/public/vendor/ckeditor4/
+server/uploads/
 
 # Logs
 logs/

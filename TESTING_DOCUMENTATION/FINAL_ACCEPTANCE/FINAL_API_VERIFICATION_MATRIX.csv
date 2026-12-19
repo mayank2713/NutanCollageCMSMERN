@@ -1,0 +1,8 @@
+Category,Count,Verification Type,Status
+Health & Public GET Endpoints,12,Live HTTP + Browser,VERIFIED
+Auth Negative & Captcha Endpoints,5,Live HTTP,VERIFIED
+Protected Admin GET Endpoints (Unauthenticated),24,Live HTTP (all 401),VERIFIED
+Protected Admin GET Endpoints (SuperAdmin Browser),35+,Live Browser (all 200/304),VERIFIED
+Static Uploads Missing File (/uploads/*),1,Live HTTP (404 JSON after ISS-001 fix),VERIFIED
+Persistent Write Endpoints (POST/PUT/PATCH/DELETE),52,Automated Unit Tests (4 live on /api/pages),PARTIAL (4 Live / 48 Automated Only)
+Total Reconciled Endpoints,129,19 Express Routers + /api/health + /uploads,RECONCILED

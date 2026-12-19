@@ -1,0 +1,3 @@
+Issue ID,Severity,Module,Summary,Status
+DEF-PROP-001,Low,Manage Page Form,HTML5 pattern="[a-zA-Z0-9_-]+" console warning under /v flag on /admin/pages/new,OPEN (Cosmetic)
+DEF-P2-002,Low,External Integration,ux4g.gov.in/docsapi/track CORS net::ERR_FAILED,OPEN (Third-Party)

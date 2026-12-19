@@ -1,0 +1,196 @@
+.activity-module .activity-alert {
+  border-radius: 6px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+}
+
+.activity-alert-error {
+  background: #fff1f0;
+  border: 1px solid #ffccc7;
+  color: #a8071a;
+}
+
+.activity-alert-success {
+  background: #f6ffed;
+  border: 1px solid #b7eb8f;
+  color: #237804;
+}
+
+.activity-filter-panel {
+  align-items: end;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-bottom: 20px;
+  padding: 18px;
+}
+
+.activity-filter-panel label,
+.activity-form label,
+.activity-modal label {
+  color: #374151;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.activity-filter-panel input,
+.activity-filter-panel select,
+.activity-form input,
+.activity-form select,
+.activity-form textarea,
+.activity-modal select {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  color: #111827;
+  font: inherit;
+  min-height: 38px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.activity-filter-actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.activity-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.activity-table {
+  min-width: 1050px;
+}
+
+.activity-table th,
+.activity-table td {
+  vertical-align: middle;
+}
+
+.activity-link-button {
+  background: none;
+  border: 0;
+  color: #1677ff;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.activity-pagination,
+.activity-pagination > div {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.activity-pagination {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.activity-modal-backdrop {
+  align-items: center;
+  background: rgb(17 24 39 / 45%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 1200;
+}
+
+.activity-modal {
+  background: #fff;
+  border-radius: 8px;
+  max-width: 480px;
+  padding: 22px;
+  width: 100%;
+}
+
+.activity-modal h2 {
+  font-size: 20px;
+  margin: 0 0 14px;
+}
+
+.activity-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.activity-context {
+  background: #f9fafb;
+  border-left: 3px solid #1677ff;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+}
+
+.activity-context p {
+  margin: 4px 0;
+}
+
+.activity-form {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 20px;
+}
+
+.activity-form .activity-form-wide {
+  grid-column: 1 / -1;
+}
+
+.activity-form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.activity-form-actions {
+  display: flex;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
+.activity-record-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.activity-header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .activity-form {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-form .activity-form-wide,
+  .activity-form-actions {
+    grid-column: auto;
+  }
+
+  .activity-pagination,
+  .activity-pagination > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .activity-header-actions {
+    flex-wrap: wrap;
+  }
+}

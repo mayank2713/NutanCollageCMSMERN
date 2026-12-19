@@ -1,0 +1,2 @@
+Issue ID,Severity,Module,Status,Summary,Notes
+DEF-P2-002,Low,External Integration,OPEN (Pre-existing),ux4g.gov.in/docsapi/track CORS net::ERR_FAILED,Third-party analytics script; does not affect public page functionality

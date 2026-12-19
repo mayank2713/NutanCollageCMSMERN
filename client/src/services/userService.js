@@ -6,6 +6,7 @@ export const fetchUsers = async (filters = {}) => {
     params: {
       roleId: filters.roleId || "",
       status: filters.status || "",
+      search: filters.search || "",
       page: filters.page || 1,
     },
   });
@@ -18,6 +19,7 @@ export const exportUsersToExcel = async (filters = {}) => {
     params: {
       roleId: filters.roleId || "",
       status: filters.status || "",
+      search: filters.search || "",
     },
     responseType: "blob",
   });
@@ -56,4 +58,11 @@ export const fetchDepartments = async () => {
 export const fetchActivePrivilege = async () => {
   const response = await api.get("/privilege-context");
   return response.data?.data?.privilege || null;
+};
+
+export const deleteUser = async (userId, { confirmSuperAdmin = false } = {}) => {
+  const response = await api.delete(`/users/${userId}`, {
+    data: { confirmSuperAdmin },
+  });
+  return response.data;
 };

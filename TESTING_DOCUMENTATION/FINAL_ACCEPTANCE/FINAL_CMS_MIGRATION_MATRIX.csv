@@ -1,0 +1,7 @@
+Module,Original CodeIgniter,MERN Module,Verification Status,Classification
+Authentication & Profile,Authuser.php,modules/auth & profile,VERIFIED (Live HTTP + SuperAdmin Browser + 183 Unit Tests),COMPLETE — IMPLEMENTED AND VERIFIED
+Admin Master (Menu/Roles/AccessList/ACL/MenuModules),Adminmenu.php Group.php Accesslist.php Acl.php Menumodule.php,modules/menu role accessList acl menuModule,VERIFIED (SuperAdmin Browser + Unit Tests),COMPLETE — IMPLEMENTED AND VERIFIED
+User Management & User Role Mapping,User.php UserRoleMapping.php,modules/user userRoleMapping adminMapping,VERIFIED (SuperAdmin Browser incl. View Mapping + Unit Tests),COMPLETE — IMPLEMENTED AND VERIFIED
+Manage Page & CKEditor 4,Page.php,modules/page + RichTextEditor.jsx,VERIFIED (Live CRUD + CKEditor 4.25.2-lts + Unit Tests),COMPLETE — IMPLEMENTED AND VERIFIED
+Website Settings & Front Menu,Settings.php Frontmenu.php,modules/settings frontMenu,VERIFIED (SuperAdmin Browser + Unit Tests; Writes Blocked),IMPLEMENTED — LIVE VERIFICATION PENDING (Writes)
+Manage Modules / Activity / Masters / Front User / Social Links,Noticeboard.php Events.php Activity.php Maintanencemode.php Frontuser.php Social.php,modules/manageModules activity masterManagement frontUser,VERIFIED (SuperAdmin Sidebar Browser + Unit Tests; Writes Blocked),IMPLEMENTED — LIVE VERIFICATION PENDING (Writes)

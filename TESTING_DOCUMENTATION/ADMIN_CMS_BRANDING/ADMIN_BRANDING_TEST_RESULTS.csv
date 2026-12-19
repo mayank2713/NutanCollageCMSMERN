@@ -1,0 +1,5 @@
+Test Case,Target,Result,Notes
+Backend Unit Suite,npm test,PASS,183 / 183 passed (5.8s)
+Frontend Production Build,npm run build,PASS,Built cleanly
+Sidebar Dynamic Logo,Sidebar.jsx,IMPLEMENTED,Fetches settings.admin_logo with fallback to /logo.png
+Public Header & Footer Logos,PublicHeader.jsx / PublicFooter.jsx,PASS,Independent fields logo & favicon preserved

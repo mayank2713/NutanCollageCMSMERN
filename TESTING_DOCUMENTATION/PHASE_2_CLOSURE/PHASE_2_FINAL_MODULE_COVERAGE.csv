@@ -1,0 +1,9 @@
+Module,Browser Verification,API Verification,Automated Tests,Persistent CRUD,Authorization,Overall Status
+Authentication & Profile,PASS,PASS,PASS,NOT TESTED,PASS (SuperAdmin),PASS (Read-Only)
+Admin Master (Menu/Roles/AccessList/ACL/MenuModules),PASS,PASS,PASS,NOT TESTED,PASS (SuperAdmin),PASS (Read-Only)
+User Management & User Role Mapping,PASS,PASS,PASS,NOT TESTED,PASS (SuperAdmin),PASS (Read-Only)
+Manage Page & CKEditor 4,PASS,PASS,PASS,NOT TESTED,PASS (SuperAdmin),PASS (Read-Only)
+Website Settings & Front Menu,PASS,PASS,PASS,NOT TESTED,PASS (SuperAdmin),PASS (Read-Only)
+Manage Modules & Social Links,PASS,PASS,PASS,NOT TESTED,PASS (SuperAdmin),PASS (Read-Only)
+Manage Activity & Front User & Master Management,PASS,PASS,PASS,NOT TESTED,PASS (SuperAdmin),PASS (Read-Only)
+Non-SuperAdmin Browser Sessions (Admin/Publisher/Editor),BLOCKED,N/A,PASS,NOT TESTED,BLOCKED (Browser),BLOCKED

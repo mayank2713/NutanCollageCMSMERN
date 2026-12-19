@@ -1,0 +1,12 @@
+Endpoint,Method,HTTP Status,Consumed By,Status
+/api/front-menu/public/site,GET,200,PublicLayout / PublicWebsite,PASS
+/api/front-menu/public/1,GET,200,PublicNavigation (Top Menu),PASS
+/api/front-menu/public/2,GET,200,PublicLayout (Footer Menu),PASS
+/api/front-menu/public/3,GET,200,Side Menu,PASS
+/api/front-menu/public/page/:slug,GET,200,PublicPage,PASS
+/api/front-menu/public/module/:slug,GET,200,PublicModulePage,PASS
+/api/front-menu/public/record/:moduleKey/:id,GET,200,Detail Pages,PASS
+/api/front-menu/public/resolve,GET,200,PublicRouteRedirect,PASS
+/api/pages/public/default,GET,200,PublicWebsite,PASS
+/api/pages/public/search,GET,200,PublicPageSearch,PASS
+/api/front-menu/public/feedback,POST,N/A,PublicFeedbackPage,NOT TESTED (Read-Only)

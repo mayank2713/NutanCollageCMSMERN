@@ -779,7 +779,6 @@
 @media (max-width: 767px) {
 
   .mobile-verification {
-
     grid-template-columns: 1fr;
 
     gap: 12px;
@@ -794,4 +793,159 @@
 
   }
 
+}
+
+.profile-input:disabled {
+  opacity: 1;
+  color: #333;
+}
+
+.profile-message {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+
+.profile-message-error {
+  color: #842029;
+  background: #f8d7da;
+  border-color: #f5c2c7;
+}
+
+.profile-message-success {
+  color: #0f5132;
+  background: #d1e7dd;
+  border-color: #badbcc;
+}
+
+.profile-field-error {
+  margin-top: 4px;
+  color: #b42318;
+  font-size: 12px;
+}
+
+.profile-loading {
+  margin: 0;
+  font-size: 13px;
+}
+
+.profile-security {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.security-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border: 1px solid #ccc;
+  cursor: pointer;
+}
+
+.security-refresh:disabled {
+  cursor: wait;
+}
+
+.profile-captcha-image {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: 60px;
+  object-fit: contain;
+  border: 1px solid #ddd;
+}
+
+.security-input-row {
+  flex: 1 1 280px;
+}
+
+.profile-otp-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.profile-otp-request,
+.profile-otp-form button {
+  min-height: 34px;
+  padding: 7px 12px;
+  color: #fff;
+  background: #2874a6;
+  border: 0;
+  cursor: pointer;
+}
+
+.profile-otp-request:disabled,
+.profile-otp-form button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.profile-otp-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-otp-form label {
+  font-size: 12px;
+}
+
+.profile-otp-form input {
+  width: 145px;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #ccc;
+}
+
+.mobile-verification .profile-message {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 767px) {
+  .security-input-row {
+    flex-basis: 100%;
+  }
+
+  .profile-otp-actions {
+    align-items: stretch;
+  }
+}
+
+.change-password-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  max-width: 760px;
+}
+
+.change-password-policy {
+  margin: 4px 0 18px;
+  color: #555;
+  font-size: 13px;
+}
+
+.change-password-clear {
+  margin-left: 8px;
+  padding: 6px 12px;
+  color: #fff;
+  background: #3478a5;
+  border: 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.change-password-clear:hover {
+  background: #286586;
 }

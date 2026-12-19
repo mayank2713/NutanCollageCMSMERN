@@ -1,0 +1,112 @@
+Module,HTTP Method,Endpoint,Controller / Handler,Authentication Required,Authorization Required,Request Fields,Expected Response,Actual Response,Test Status
+Health,GET,/api/health,Inline handler in app.js,No,Public,None,200 OK {success:true},Not reachable in sandbox,BLOCKED
+Static Uploads,GET,/uploads/*,express.static,No,Public,File path,200 File / 404,Not reachable in sandbox,BLOCKED
+Auth,GET,/api/auth/captcha,generateCaptcha,No,Public,None,200 SVG + session captcha,Unit/static verified,PARTIAL
+Auth,POST,/api/auth/login,login,No,Public,username password captcha,200 user + session cookie,Unit/static verified,PARTIAL
+Auth,GET,/api/auth/me,getCurrentUser,Session,Authenticated,None,200 current user,Unit/static verified,PARTIAL
+Auth,POST,/api/auth/logout,logout,Session,Authenticated,None,200 logged out,Unit/static verified,PARTIAL
+Auth,POST,/api/auth/forgot-password,forgotPassword,No,Public,email/username,200 reset initiated,Unit/static verified,PARTIAL
+Auth,GET,/api/auth/reset-password/:token,validatePasswordResetToken,No,Public,token param,200 valid / 400 invalid,Unit/static verified,PARTIAL
+Auth,POST,/api/auth/reset-password,resetPassword,No,Public,token password confirmPassword,200 password reset,Unit/static verified,PARTIAL
+Profile,GET,/api/profile,getProfile,Yes,Authenticated,None,200 profile data,Unit/static verified,PARTIAL
+Profile,PUT,/api/profile,updateProfile,Yes,Authenticated,profile fields,200 updated profile,Unit/static verified,PARTIAL
+Profile,PUT,/api/profile/password,changePassword,Yes,Authenticated (allowed on must_change_password),currentPassword newPassword confirmPassword,200 password changed,Unit/static verified,PARTIAL
+Profile,POST,/api/profile/mobile-otp,requestMobileOtp,Yes,Authenticated,None,200 OTP sent,Unit/static verified,PARTIAL
+Profile,POST,/api/profile/mobile-otp/verify,verifyMobileOtp,Yes,Authenticated,otp,200 verified,Unit/static verified,PARTIAL
+Admin Menu,GET,/api/menus/tree,getMenuTreeController,Yes,SuperAdmin Only,None,200 menu tree,Unit/static verified,PARTIAL
+Admin Menu,PUT,/api/menus/reorder,saveMenuHierarchyController,Yes,SuperAdmin Only,hierarchy payload,200 reordered,Unit/static verified,PARTIAL
+Admin Menu,GET,/api/menus,getMenusController,Yes,SuperAdmin Only,query params,200 menu list,Unit/static verified,PARTIAL
+Admin Menu,POST,/api/menus,createMenuController,Yes,SuperAdmin Only,menu fields,201 created,Unit/static verified,PARTIAL
+Admin Menu,PUT,/api/menus/:id,updateMenuController,Yes,SuperAdmin Only,menu fields,200 updated,Unit/static verified,PARTIAL
+Admin Menu,DELETE,/api/menus/:id,deleteMenuController,Yes,SuperAdmin Only,id param,200 deleted,Unit/static verified,PARTIAL
+Menu Modules,GET,/api/menu-modules,listMenuModules,Yes,SuperAdmin Only,query params,200 list,Unit/static verified,PARTIAL
+Menu Modules,GET,/api/menu-modules/:id,getMenuModule,Yes,SuperAdmin Only,id param,200 detail,Unit/static verified,PARTIAL
+Menu Modules,POST,/api/menu-modules,addMenuModule,Yes,SuperAdmin Only,module fields,201 created,Unit/static verified,PARTIAL
+Menu Modules,PUT,/api/menu-modules/:id,editMenuModule,Yes,SuperAdmin Only,module fields,200 updated,Unit/static verified,PARTIAL
+Menu Modules,DELETE,/api/menu-modules/:id,removeMenuModule,Yes,SuperAdmin Only,id param,200 deleted,Unit/static verified,PARTIAL
+Role Management,GET,/api/roles,listRoles,Yes,SuperAdmin Only,None,200 roles list,Unit/static verified,PARTIAL
+Role Management,GET,/api/roles/menus/tree,privilegeTree,Yes,SuperAdmin Only,None,200 privilege tree,Unit/static verified,PARTIAL
+Role Management,GET,/api/roles/:id,roleDetail,Yes,SuperAdmin Only,id param,200 role detail,Unit/static verified,PARTIAL
+Role Management,POST,/api/roles,addRole,Yes,SuperAdmin Only,role fields,201 created,Unit/static verified,PARTIAL
+Role Management,PUT,/api/roles/:id,editRole,Yes,SuperAdmin Only,role fields,200 updated,Unit/static verified,PARTIAL
+Access List,GET,/api/access-list,listAccessLists,Yes,SuperAdmin Only,query params,200 list (incl inactive),Unit/static verified,PARTIAL
+Access List,GET,/api/access-list/menus,listAccessListMenus,Yes,SuperAdmin Only,None,200 menus,Unit/static verified,PARTIAL
+Access List,GET,/api/access-list/:id,getAccessList,Yes,SuperAdmin Only,id param,200 detail,Unit/static verified,PARTIAL
+Access List,POST,/api/access-list,addAccessList,Yes,SuperAdmin Only,access list fields,201 created,Unit/static verified,PARTIAL
+Access List,PUT,/api/access-list/:id,editAccessList,Yes,SuperAdmin Only,access list fields,200 updated,Unit/static verified,PARTIAL
+Access List,DELETE,/api/access-list/:id,removeAccessList,Yes,SuperAdmin Only,id param,200 deleted,Unit/static verified,PARTIAL
+ACL,GET,/api/acl,listACLs,Yes,SuperAdmin Only,query params,200 list (incl inactive),Unit/static verified,PARTIAL
+ACL,GET,/api/acl/roles,listACLRoles,Yes,SuperAdmin Only,None,200 roles,Unit/static verified,PARTIAL
+ACL,GET,/api/acl/modules,listACLModules,Yes,SuperAdmin Only,None,200 modules,Unit/static verified,PARTIAL
+ACL,GET,/api/acl/:id,getACL,Yes,SuperAdmin Only,id param,200 detail,Unit/static verified,PARTIAL
+ACL,POST,/api/acl,addACL,Yes,SuperAdmin Only,acl fields,201 created,Unit/static verified,PARTIAL
+ACL,PUT,/api/acl/:id,editACL,Yes,SuperAdmin Only,acl fields,200 updated,Unit/static verified,PARTIAL
+ACL,DELETE,/api/acl/:id,removeACL,Yes,SuperAdmin Only,id param,200 deleted,Unit/static verified,PARTIAL
+Admin Mapping,GET,/api/admin-mapping,listAdministrators,Yes,Active Privilege,None,200 list,Unit/static verified,PARTIAL
+Admin Mapping,GET,/api/admin-mapping/designations,listDesignationsByRole,Yes,Active Privilege,role_id query,200 designations,Unit/static verified,PARTIAL
+Admin Mapping,GET,/api/admin-mapping/master-designations,listMasterDesignationsController,Yes,Active Privilege,query params,200 list,Unit/static verified,PARTIAL
+Admin Mapping,GET,/api/admin-mapping/master-designations/:id,getMasterDesignationController,Yes,Active Privilege,id param,200 detail,Unit/static verified,PARTIAL
+Admin Mapping,POST,/api/admin-mapping/master-designations,createMasterDesignationController,Yes,Active Privilege,designation fields,201 created,Unit/static verified,PARTIAL
+Admin Mapping,PUT,/api/admin-mapping/master-designations/:id,updateMasterDesignationController,Yes,Active Privilege,designation fields,200 updated,Unit/static verified,PARTIAL
+Admin Mapping,GET,/api/admin-mapping/departments,listDepartmentsForUserCreation,Yes,Active Privilege,None,200 departments,Unit/static verified,PARTIAL
+User Management,GET,/api/users,getUserListController,Yes,requireUserManagementAccess,search/filter/pagination,200 user list,Unit/static verified,PARTIAL
+User Management,GET,/api/users/export/excel,exportUsersToExcel,Yes,requireUserManagementAccess,query params,200 Excel/CSV export,Unit/static verified,PARTIAL
+User Management,POST,/api/users,createUserController,Yes,requireUserManagementAccess,user fields + temp password,201 created,Unit/static verified,PARTIAL
+User Management,GET,/api/users/:id/history,getUserHistoryController,Yes,requireUserManagementAccess,id param,200 history,Unit/static verified,PARTIAL
+User Management,GET,/api/users/:id,getUserController,Yes,requireUserManagementAccess,id param,200 user detail,Unit/static verified,PARTIAL
+User Management,PUT,/api/users/:id,updateUserController,Yes,requireUserManagementAccess,user fields,200 updated,Unit/static verified,PARTIAL
+User Role Mapping,GET,/api/user-role-mapping,list,Yes,Active Privilege,query params,200 mappings,Unit/static verified,PARTIAL
+User Role Mapping,GET,/api/user-role-mapping/users,users,Yes,Active Privilege,None,200 users,Unit/static verified,PARTIAL
+User Role Mapping,GET,/api/user-role-mapping/options,options,Yes,Active Privilege,None,200 options,Unit/static verified,PARTIAL
+User Role Mapping,GET,/api/user-role-mapping/document/:name,getDocument,Yes,Active Privilege,name param,200 document,Unit/static verified,PARTIAL
+User Role Mapping,POST,/api/user-role-mapping,create,Yes,Active Privilege,mapping fields,201 created,Unit/static verified,PARTIAL
+User Role Mapping,PATCH,/api/user-role-mapping/:id/status,updateStatus,Yes,Active Privilege,status,200 updated,Unit/static verified,PARTIAL
+User Role Mapping,PATCH,/api/user-role-mapping/:id/default,makeDefault,Yes,Active Privilege,id param,200 default updated,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/module,getPublicModuleController,No,Public,query params,200 module data,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/module/:slug,getPublicModuleController,No,Public,slug param,200 module data,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/record/:moduleKey/:id,Inline handler,No,Public,moduleKey id,200 record,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/site,Inline handler,No,Public,None,200 site config,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/page/:slug,Inline handler,No,Public,slug param,200 page,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/service/:id,Inline handler,No,Public,id param,200 service,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/event/:id,Inline handler,No,Public,id param,200 event,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/resolve,Inline handler,No,Public,slug query,200 resolved route,Unit/static verified,PARTIAL
+Public Website,POST,/api/front-menu/public/feedback,Inline handler + rateLimit,No,Public,feedback fields,201 submitted,Unit/static verified,PARTIAL
+Public Website,GET,/api/front-menu/public/:location,Inline handler,No,Public,location param,200 menu items,Unit/static verified,PARTIAL
+Front Menu,GET,/api/front-menu/options,getFrontMenuOptionsController,Yes,Active Privilege,None,200 options,Unit/static verified,PARTIAL
+Front Menu,GET,/api/front-menu,getFrontMenus,Yes,Active Privilege,query params,200 list,Unit/static verified,PARTIAL
+Front Menu,GET,/api/front-menu/:id,getFrontMenuController,Yes,Active Privilege,id param,200 detail,Unit/static verified,PARTIAL
+Front Menu,POST,/api/front-menu,createFrontMenuController,Yes,Active Privilege,menu fields,201 created,Unit/static verified,PARTIAL
+Front Menu,PUT,/api/front-menu/hierarchy,saveFrontMenuHierarchyController,Yes,Active Privilege,hierarchy,200 saved,Unit/static verified,PARTIAL
+Front Menu,PUT,/api/front-menu/:id,updateFrontMenuController,Yes,Active Privilege,menu fields,200 updated,Unit/static verified,PARTIAL
+Front Menu,DELETE,/api/front-menu/:id,deleteFrontMenuController,Yes,Active Privilege,id param,200 deleted,Unit/static verified,PARTIAL
+Pages,GET,/api/pages/public/default,getDefaultPublicPageController,No,Public,None,200 default page,Unit/static verified,PARTIAL
+Pages,GET,/api/pages/public/search,searchPublicPagesController,No,Public,q query,200 search results,Unit/static verified,PARTIAL
+Pages,GET,/api/pages,listPagesController,Yes,Active Privilege,query params,200 list,Unit/static verified,PARTIAL
+Pages,GET,/api/pages/uploads,listPageImagesController,Yes,Active Privilege,None,200 images,Unit/static verified,PARTIAL
+Pages,GET,/api/pages/:id,getPageController,Yes,Active Privilege,id param,200 detail,Unit/static verified,PARTIAL
+Pages,POST,/api/pages,createPageController,Yes,Active Privilege,page fields,201 created,Unit/static verified,PARTIAL
+Pages,PATCH,/api/pages/:id/default,setDefaultPageController,Yes,Active Privilege,id param,200 default set,Unit/static verified,PARTIAL
+Pages,PUT,/api/pages/:id,updatePageController,Yes,Active Privilege,page fields,200 updated,Unit/static verified,PARTIAL
+Pages,DELETE,/api/pages/:id,deletePageController,Yes,Active Privilege,id param,200 deleted,Unit/static verified,PARTIAL
+Website Settings,GET,/api/settings/records,listWebsiteSettingsController,Yes,requireSettingsAccess,None,200 list,Unit/static verified,PARTIAL
+Website Settings,GET,/api/settings/editor-files,listWebsiteSettingsFilesController,Yes,requireSettingsAccess,None,200 files,Unit/static verified,PARTIAL
+Website Settings,GET,/api/settings/editor-images,listWebsiteSettingsImagesController,Yes,requireSettingsAccess,None,200 images,Unit/static verified,PARTIAL
+Website Settings,GET,/api/settings/uploads,listWebsiteSettingsUploadsController,Yes,requireSettingsAccess,None,200 uploads,Unit/static verified,PARTIAL
+Website Settings,DELETE,/api/settings/uploads/:name,clearWebsiteSettingsUploadController,Yes,requireSettingsAccess,name param,200 cleared,Unit/static verified,PARTIAL
+Website Settings,GET,/api/settings,getWebsiteSettingsController,Yes,requireSettingsAccess,None,200 settings,Unit/static verified,PARTIAL
+Website Settings,GET,/api/settings/:id,getWebsiteSettingsController,Yes,requireSettingsAccess,id param,200 settings,Unit/static verified,PARTIAL
+Website Settings,POST,/api/settings,createWebsiteSettingsController,Yes,requireSettingsAccess,settings fields,201 created,Unit/static verified,PARTIAL
+Website Settings,PUT,/api/settings/:id,updateWebsiteSettingsController,Yes,requireSettingsAccess,multipart/settings,200 updated,Unit/static verified,PARTIAL
+Manage Activity,GET,/api/activities/overview,listActivityOverviewController,Yes,requireActivityAccess,query params,200 overview,Unit/static verified,PARTIAL
+Manage Activity,POST,/api/activities/overview/export,exportActivityOverviewController,Yes,requireActivityAccess,filter payload,200 export,Unit/static verified,PARTIAL
+Manage Activity,GET,/api/activities/options,getActivityOptionsController,Yes,requireActivityAccess,query params,200 options,Unit/static verified,PARTIAL
+Manage Activity,GET,/api/activities/records,listActivityRecordsController,Yes,requireActivityAccess,query params,200 records,Unit/static verified,PARTIAL
+Manage Activity,POST,/api/activities/records/export,exportActivityRecordsController,Yes,requireActivityAccess,filter payload,200 export,Unit/static verified,PARTIAL
+Manage Activity,POST,/api/activities/records,createActivityController,Yes,requireActivityAccess,activity fields,201 created,Unit/static verified,PARTIAL
+Manage Activity,GET,/api/activities/records/:id,getActivityRecordController,Yes,requireActivityAccess,id param,200 detail,Unit/static verified,PARTIAL
+Manage Activity,PUT,/api/activities/records/:id,updateActivityController,Yes,requireActivityAccess,activity fields,200 updated,Unit/static verified,PARTIAL
+Manage Activity,DELETE,/api/activities/records/:id,deleteActivityController,Yes,requireActivityAccess,id param,200 deleted,Unit/static verified,PARTIAL
+Manage Activity,POST,/api/activities/budgets,createActivityBudgetController,Yes,requireActivityAccess,budget fields,201 created,Unit/static verified,PARTIAL
+Front User,GET,/api/front-users,listFrontUsersController,Yes,requireFrontUserMenuAccess,query params,200 list,Unit/static verified,PARTIAL
+Front User,GET,/api/front-users/:id,getFrontUserController,Yes,requireFrontUserMenuAccess,id param,200 detail,Unit/static verified,PARTIAL
+Front User,PATCH,/api/front-users/:id,updateFrontUserController,Yes,requireFrontUserMenuAccess,status/fields,200 updated,Unit/static verified,PARTIAL

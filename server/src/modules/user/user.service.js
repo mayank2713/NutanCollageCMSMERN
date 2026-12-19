@@ -1,7 +1,6 @@
 
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import crypto from "crypto";
 import Counter from "../menu/counter.model.js";
 
 import Admin from "../admin/admin.model.js";
@@ -13,10 +12,41 @@ import PrivilegeAssignment from "../privilegeAssignment/privilegeAssignment.mode
 import UserHistory from "./userHistory.model.js";
 
 import { getNextSequence } from "../../utils/counter.util.js";
+import { validateNewPassword } from "../auth/passwordReset.service.js";
+import { ROLE_IDS } from "../role/rolePolicy.js";
 
+// The original User controller uses DEPARTMENT = 4.
+// Some SQL dumps label role ID 4 differently.
+const DEPARTMENT_ROLE_ID = 4;
+
+// This User Management scope is separate from User & Role Mapping policy.
 const USER_ROLE_OPTIONS = {
-  1: [2, 3],
-  2: [3, 4, 5, 6],
+  [ROLE_IDS.SUPER_ADMIN]: [
+    ROLE_IDS.ADMINISTRATOR,
+    ROLE_IDS.ROLE_3,
+    DEPARTMENT_ROLE_ID,
+  ],
+  [ROLE_IDS.ADMINISTRATOR]: [
+    ROLE_IDS.ROLE_3,
+    DEPARTMENT_ROLE_ID,
+    5,
+    6,
+  ],
+};
+
+const USER_MANAGEMENT_ROLE_SCOPE = {
+  [ROLE_IDS.SUPER_ADMIN]: [
+    ROLE_IDS.SUPER_ADMIN,
+    ROLE_IDS.ADMINISTRATOR,
+    ROLE_IDS.ROLE_3,
+    DEPARTMENT_ROLE_ID,
+  ],
+  [ROLE_IDS.ADMINISTRATOR]: [
+    ROLE_IDS.ROLE_3,
+    DEPARTMENT_ROLE_ID,
+    5,
+    6,
+  ],
 };
 
 function getAllowedUserRoles(currentRoleId) {
@@ -30,16 +60,34 @@ function getAllowedUserRoles(currentRoleId) {
     return USER_ROLE_OPTIONS[roleId];
   }
 
-  return null;
+  throw new Error("You are not authorized to create users.");
+}
+
+function getManageableUserRoles(currentRoleId) {
+  const roleId = Number(currentRoleId);
+  const allowedRoles = USER_MANAGEMENT_ROLE_SCOPE[roleId];
+
+  if (!allowedRoles) {
+    throw new Error("You are not authorized to manage users.");
+  }
+
+  return allowedRoles;
+}
+
+function assertCanManageTargetRole(currentRoleId, targetRoleId) {
+  if (!getManageableUserRoles(currentRoleId).includes(Number(targetRoleId))) {
+    throw new Error("You are not authorized to manage this user.");
+  }
 }
 
 // -----------------------------------------------------------------------------
 // ADD USER VALIDATION
 // -----------------------------------------------------------------------------
 
-function validateUserCreationPayload(payload = {}) {
+export function validateUserCreationPayload(payload = {}) {
   const fname = String(payload.fname ?? "").trim();
   const lname = String(payload.lname ?? "").trim();
+  const username = String(payload.username ?? "").trim();
   const email = String(payload.email ?? "").trim().toLowerCase();
   const mobile = String(payload.mob ?? "").trim();
   const designationId = Number(payload.designation);
@@ -49,6 +97,8 @@ function validateUserCreationPayload(payload = {}) {
   const departmentId = payload.department
     ? Number(payload.department)
     : null;
+  const temporaryPassword = payload.temporaryPassword;
+  const confirmTemporaryPassword = payload.confirmTemporaryPassword;
 
   if (!fname || fname.length > 60 || !/^[a-zA-Z ]+$/.test(fname)) {
     throw new Error(
@@ -59,6 +109,16 @@ function validateUserCreationPayload(payload = {}) {
   if (!lname || lname.length > 60 || !/^[a-zA-Z ]+$/.test(lname)) {
     throw new Error(
       "Last name is required and must contain only letters and spaces (maximum 60 characters)."
+    );
+  }
+
+  if (
+    !username ||
+    username.length > 100 ||
+    /\s/.test(username)
+  ) {
+    throw new Error(
+      "Username is required, cannot contain spaces, and must be 100 characters or fewer."
     );
   }
 
@@ -94,21 +154,28 @@ function validateUserCreationPayload(payload = {}) {
   }
 
   if (
-    roleId === 4 &&
+    roleId === DEPARTMENT_ROLE_ID &&
     (!Number.isInteger(departmentId) || departmentId < 1)
   ) {
     throw new Error("Please select a department.");
   }
 
+  validateNewPassword(
+    temporaryPassword,
+    confirmTemporaryPassword
+  );
+
   return {
     fname,
     lname,
+    username,
     email,
     mobile,
     roleId,
     designationId,
     employeeId,
     departmentId,
+    temporaryPassword,
   };
 }
 
@@ -150,7 +217,7 @@ async function validateDepartment({
   departmentId,
   session,
 }) {
-  if (Number(roleId) !== 4) {
+  if (Number(roleId) !== DEPARTMENT_ROLE_ID) {
     return;
   }
 
@@ -195,30 +262,73 @@ async function validateUserRoleAndDesignation({
     );
   }
 
-  const designation = await Designation.findOne({
+  const designationFilter = {
     designation_id: designationId,
-    upm_id: roleId,
     designation_status: 1,
-  })
+  };
+
+  // CodeIgniter's CMS_USER role can select active designations across roles.
+  if (Number(roleId) !== ROLE_IDS.ROLE_3) {
+    designationFilter.upm_id = roleId;
+  }
+
+  const designation = await Designation.findOne(designationFilter)
     .session(session);
 
   if (!designation) {
     throw new Error(
-      "Selected designation is not active for the selected role."
+      "Selected designation is unavailable or inactive for the selected role."
     );
+  }
+
+  if (
+    Number(roleId) === ROLE_IDS.ROLE_3 &&
+    Number(designation.upm_id) !== Number(roleId)
+  ) {
+    const designationRole = await Role.findOne({
+      id: Number(designation.upm_id),
+      isdelete: 0,
+    })
+      .session(session)
+      .lean();
+
+    if (!designationRole) {
+      throw new Error(
+        "Selected designation is unavailable or inactive for the selected role."
+      );
+    }
   }
 
   return { role, designation };
 }
 
-async function validateUserDuplicates({
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export async function validateUserDuplicates({
+  username,
   email,
   mobile,
   employeeId,
   session,
 }) {
+  const usernamePattern = new RegExp(
+    `^${escapeRegex(username)}$`,
+    "i"
+  );
+  const existingUsername = await Admin.findOne({
+    admin_username: usernamePattern,
+  })
+    .session(session)
+    .lean();
+
+  if (existingUsername) {
+    throw new Error("This username is already registered.");
+  }
+
   const existingEmail = await Admin.findOne({
-    admin_email: email,
+    admin_email: new RegExp(`^${escapeRegex(email)}$`, "i"),
   })
     .session(session)
     .lean();
@@ -243,7 +353,10 @@ async function validateUserDuplicates({
 
   if (employeeId) {
     const existingEmployee = await AdminDetail.findOne({
-      employee_id: employeeId,
+      employee_id: new RegExp(
+        `^${escapeRegex(employeeId)}$`,
+        "i"
+      ),
     })
       .session(session)
       .lean();
@@ -261,11 +374,6 @@ async function validateUserDuplicates({
 // -----------------------------------------------------------------------------
 
 const USERS_PER_PAGE = 100;
-
-const LIST_ROLE_SCOPE = {
- 
-  2: [3, 4, 5, 6],
-};
 
 function normalizePagination(page = 1) {
   const parsedPage = Number(page);
@@ -285,6 +393,8 @@ function buildUserFilters({
   currentRoleId,
   roleId,
   status,
+  search,
+  roleScopeOverride,
 }) {
   const currentRole = Number(currentRoleId);
 
@@ -294,13 +404,13 @@ function buildUserFilters({
 
   const filters = {};
 
-  const allowedRoles = LIST_ROLE_SCOPE[currentRole];
+  const allowedRoles = Array.isArray(roleScopeOverride)
+    ? roleScopeOverride.map(Number)
+    : getManageableUserRoles(currentRole);
 
-  if (allowedRoles) {
-    filters.admin_upm_id = {
-      $in: allowedRoles,
-    };
-  }
+  filters.admin_upm_id = {
+    $in: allowedRoles,
+  };
 
   if (
     roleId !== undefined &&
@@ -333,6 +443,43 @@ function buildUserFilters({
     filters.admin_status = selectedStatus;
   }
 
+  const searchText = String(search ?? "").trim();
+
+  if (searchText.length > 100) {
+    throw new Error("INVALID_USER_SEARCH");
+  }
+
+  if (searchText) {
+    const escapedSearch = searchText.replace(
+      /[.*+?^${}()|[\]\\]/g,
+      "\\$&"
+    );
+    const searchRegex = new RegExp(escapedSearch, "i");
+
+    filters.$or = [
+      { admin_fname: searchRegex },
+      { admin_lname: searchRegex },
+      { admin_username: searchRegex },
+      { admin_email: searchRegex },
+      { admin_mobile: searchRegex },
+      {
+        $expr: {
+          $regexMatch: {
+            input: {
+              $concat: [
+                { $ifNull: ["$admin_fname", ""] },
+                " ",
+                { $ifNull: ["$admin_lname", ""] },
+              ],
+            },
+            regex: escapedSearch,
+            options: "i",
+          },
+        },
+      },
+    ];
+  }
+
   return filters;
 }
 
@@ -340,7 +487,9 @@ export async function getUserList({
   currentRoleId,
   roleId = "",
   status = "",
+  search = "",
   page = 1,
+  roleScopeOverride,
 }) {
   const pagination = normalizePagination(page);
 
@@ -348,6 +497,8 @@ export async function getUserList({
     currentRoleId,
     roleId,
     status,
+    search,
+    roleScopeOverride,
   });
 
   const pipeline = [
@@ -565,7 +716,8 @@ export async function createUser({
   currentRoleId,
   createdBy,
 }) {
-  const user = validateUserCreationPayload(payload);
+  const validatedUser = validateUserCreationPayload(payload);
+  const { temporaryPassword, ...user } = validatedUser;
 
   const actorId = Number(createdBy);
 
@@ -586,6 +738,7 @@ export async function createUser({
     );
   }
 
+  const passwordHash = await bcrypt.hash(temporaryPassword, 12);
   const session = await mongoose.startSession();
 
   let createdUser = null;
@@ -606,34 +759,17 @@ export async function createUser({
       });
 
       await validateUserDuplicates({
+        username: user.username,
         email: user.email,
         mobile: user.mobile,
         employeeId: user.employeeId,
         session,
       });
 
-      const roleAssignmentFilter = {
-        fk_upm_id: user.roleId,
-        status: 1,
-      };
-
-      if (user.roleId === 4) {
-        roleAssignmentFilter.fk_department_id =
-          user.departmentId;
-      }
-
-      const existingAssignment =
-        await PrivilegeAssignment.findOne(
-          roleAssignmentFilter
-        )
-          .session(session)
-          .lean();
-
-      if (existingAssignment) {
-        throw new Error(
-          "This role is already assigned to another active user. Deactivate the existing assignment first."
-        );
-      }
+      await validateSuperAdminAssignment({
+        roleId: user.roleId,
+        session,
+      });
 
       await initializeAdminIdCounter(session);
 
@@ -671,47 +807,13 @@ export async function createUser({
         session
       );
 
-      let username;
-      let usernameExists = true;
-
-      while (usernameExists) {
-        const randomPart = crypto
-          .randomInt(1111, 10000)
-          .toString();
-
-        const datePart = new Date()
-          .toLocaleDateString("en-GB", {
-            month: "2-digit",
-            year: "2-digit",
-          })
-          .replace("/", "");
-
-        username = `${randomPart}${datePart}`;
-
-        usernameExists = Boolean(
-          await Admin.findOne({
-            admin_username: username,
-          })
-            .session(session)
-            .lean()
-        );
-      }
-
-      const temporaryPassword =
-        `${crypto.randomBytes(8).toString("hex")}Aa1!`;
-
-      const passwordHash = await bcrypt.hash(
-        temporaryPassword,
-        12
-      );
-
       const now = new Date();
 
       await Admin.create(
         [
           {
             admin_id: adminId,
-            admin_username: username,
+            admin_username: user.username,
 
             admin_fname: user.fname
               .toLowerCase()
@@ -741,13 +843,14 @@ export async function createUser({
             admin_added_by: actorId,
             admin_status: 1,
             is_new_user: 0,
+            must_change_password: true,
             auth_token_version: 0,
           },
         ],
         { session }
       );
 
-      if (user.roleId === 4) {
+      if (user.roleId === DEPARTMENT_ROLE_ID) {
         const highestAdminDetail =
           await AdminDetail.findOne(
             {},
@@ -806,7 +909,7 @@ export async function createUser({
             fk_admin_id: adminId,
 
             fk_department_id:
-              user.roleId === 4
+              user.roleId === DEPARTMENT_ROLE_ID
                 ? user.departmentId
                 : 0,
 
@@ -828,7 +931,7 @@ export async function createUser({
 
       createdUser = {
         admin_id: adminId,
-        admin_username: username,
+        admin_username: user.username,
         admin_fname: user.fname,
         admin_lname: user.lname,
         admin_email: user.email,
@@ -836,7 +939,7 @@ export async function createUser({
         admin_upm_id: user.roleId,
         admin_designation: user.designationId,
         admin_status: 1,
-        temporaryPassword,
+        must_change_password: true,
       };
     });
 
@@ -945,7 +1048,7 @@ function validateEditUserPayload(payload = {}) {
   }
 
   if (
-    roleId === 4 &&
+    roleId === DEPARTMENT_ROLE_ID &&
     (!Number.isInteger(departmentId) || departmentId < 1)
   ) {
     throw new Error("Please select a department.");
@@ -1033,7 +1136,8 @@ function validateEditUserPayload(payload = {}) {
 
 function assertEditRoleAllowed(
   currentRoleId,
-  selectedRoleId
+  selectedRoleId,
+  existingRoleId
 ) {
   const currentRole = Number(currentRoleId);
   const selectedRole = Number(selectedRoleId);
@@ -1045,9 +1149,17 @@ function assertEditRoleAllowed(
     throw new Error("Invalid active role.");
   }
 
+  if (selectedRole === Number(existingRoleId)) {
+    return;
+  }
+
   if (
-    currentRole === 1 &&
-    ![2, 3].includes(selectedRole)
+    currentRole === ROLE_IDS.SUPER_ADMIN &&
+    ![
+      ROLE_IDS.ADMINISTRATOR,
+      ROLE_IDS.ROLE_3,
+      DEPARTMENT_ROLE_ID,
+    ].includes(selectedRole)
   ) {
     throw new Error(
       "You are not allowed to assign this role."
@@ -1055,8 +1167,13 @@ function assertEditRoleAllowed(
   }
 
   if (
-    currentRole === 2 &&
-    ![3, 4, 5, 6].includes(selectedRole)
+    currentRole === ROLE_IDS.ADMINISTRATOR &&
+    ![
+      ROLE_IDS.ROLE_3,
+      DEPARTMENT_ROLE_ID,
+      5,
+      6,
+    ].includes(selectedRole)
   ) {
     throw new Error(
       "You are not allowed to assign this role."
@@ -1122,6 +1239,11 @@ export async function getUserById({
   if (!admin) {
     throw new Error("User record not found.");
   }
+
+  assertCanManageTargetRole(
+    currentRoleId,
+    admin.admin_upm_id
+  );
 
   const [
     adminDetail,
@@ -1260,6 +1382,11 @@ export async function getUserHistory({
     throw new Error("User record not found.");
   }
 
+  assertCanManageTargetRole(
+    roleId,
+    admin.admin_upm_id
+  );
+
   const [historyRecords, designation, role] = await Promise.all([
     UserHistory.find({
       fk_admin_id: id,
@@ -1331,18 +1458,41 @@ async function validateEditRoleAndDesignation({
     );
   }
 
-  // Original Edit form loads all active designations initially.
-  const designation = await Designation.findOne({
+  const designationFilter = {
     designation_id: designationId,
     designation_status: 1,
-  })
+  };
+
+  if (Number(roleId) !== ROLE_IDS.ROLE_3) {
+    designationFilter.upm_id = roleId;
+  }
+
+  const designation = await Designation.findOne(designationFilter)
     .session(session)
     .lean();
 
   if (!designation) {
     throw new Error(
-      "Selected designation is unavailable or inactive."
+      "Selected designation is unavailable or inactive for the selected role."
     );
+  }
+
+  if (
+    Number(roleId) === ROLE_IDS.ROLE_3 &&
+    Number(designation.upm_id) !== Number(roleId)
+  ) {
+    const designationRole = await Role.findOne({
+      id: Number(designation.upm_id),
+      isdelete: 0,
+    })
+      .session(session)
+      .lean();
+
+    if (!designationRole) {
+      throw new Error(
+        "Selected designation is unavailable or inactive for the selected role."
+      );
+    }
   }
 }
 
@@ -1351,7 +1501,7 @@ async function validateEditDepartment({
   departmentId,
   session,
 }) {
-  if (Number(roleId) !== 4) {
+  if (Number(roleId) !== DEPARTMENT_ROLE_ID) {
     return;
   }
 
@@ -1380,7 +1530,10 @@ async function validateEditDuplicates({
     admin_id: {
       $ne: adminId,
     },
-    admin_email: email,
+    admin_email: new RegExp(
+      `^${escapeRegex(email)}$`,
+      "i"
+    ),
   })
     .session(session)
     .lean();
@@ -1407,58 +1560,9 @@ async function validateEditDuplicates({
   }
 }
 
-async function validateDepartmentUserConflict({
+async function validateSuperAdminReactivationConflict({
   adminId,
   roleId,
-  departmentId,
-  session,
-}) {
-  if (Number(roleId) !== 4) {
-    return;
-  }
-
-  const departmentUsers = await AdminDetail.find({
-    fk_admin_id: {
-      $ne: adminId,
-    },
-    fk_department_id: departmentId,
-    status: 1,
-  })
-    .select({
-      fk_admin_id: 1,
-      _id: 0,
-    })
-    .session(session)
-    .lean();
-
-  const otherAdminIds = departmentUsers.map(
-    (item) => Number(item.fk_admin_id)
-  );
-
-  if (otherAdminIds.length === 0) {
-    return;
-  }
-
-  const existingDepartmentUser = await Admin.findOne({
-    admin_id: {
-      $in: otherAdminIds,
-    },
-    admin_upm_id: roleId,
-  })
-    .session(session)
-    .lean();
-
-  if (existingDepartmentUser) {
-    throw new Error(
-      "Sorry! User already exists for this department with this privilege."
-    );
-  }
-}
-
-async function validateReactivationRoleConflict({
-  adminId,
-  roleId,
-  departmentId,
   currentStatus,
   nextStatus,
   session,
@@ -1470,26 +1574,38 @@ async function validateReactivationRoleConflict({
     return;
   }
 
+  await validateSuperAdminAssignment({
+    adminId,
+    roleId,
+    session,
+  });
+}
+
+async function validateSuperAdminAssignment({
+  adminId,
+  roleId,
+  session,
+}) {
+  if (Number(roleId) !== ROLE_IDS.SUPER_ADMIN) {
+    return;
+  }
+
   const filter = {
-    fk_admin_id: {
-      $ne: adminId,
-    },
-    fk_upm_id: roleId,
+    fk_upm_id: ROLE_IDS.SUPER_ADMIN,
     status: 1,
   };
 
-  if (Number(roleId) === 4) {
-    filter.fk_department_id = departmentId;
+  if (adminId) {
+    filter.fk_admin_id = { $ne: adminId };
   }
 
-  const existingAssignment =
-    await PrivilegeAssignment.findOne(filter)
-      .session(session)
-      .lean();
+  const existingAssignment = await PrivilegeAssignment.findOne(filter)
+    .session(session)
+    .lean();
 
   if (existingAssignment) {
     throw new Error(
-      "User role already assigned to another user. Please deactivate this role first."
+      "SuperAdmin role is already assigned to another active user."
     );
   }
 }
@@ -1670,11 +1786,6 @@ export async function updateUser({
     );
   }
 
-  assertEditRoleAllowed(
-    currentRoleId,
-    user.roleId
-  );
-
   const session = await mongoose.startSession();
 
   try {
@@ -1688,6 +1799,16 @@ export async function updateUser({
       if (!existingAdmin) {
         throw new Error("User record not found.");
       }
+
+      assertCanManageTargetRole(
+        currentRoleId,
+        existingAdmin.admin_upm_id
+      );
+      assertEditRoleAllowed(
+        currentRoleId,
+        user.roleId,
+        existingAdmin.admin_upm_id
+      );
 
       await validateEditRoleAndDesignation({
         roleId: user.roleId,
@@ -1708,21 +1829,13 @@ export async function updateUser({
         session,
       });
 
-      await validateDepartmentUserConflict({
-        adminId: id,
-        roleId: user.roleId,
-        departmentId: user.departmentId,
-        session,
-      });
-
       const nextStatus = user.hasStatus
         ? user.status
         : Number(existingAdmin.admin_status);
 
-      await validateReactivationRoleConflict({
+      await validateSuperAdminReactivationConflict({
         adminId: id,
         roleId: user.roleId,
-        departmentId: user.departmentId,
         currentStatus: existingAdmin.admin_status,
         nextStatus,
         session,
@@ -1791,30 +1904,91 @@ export async function updateUser({
         }
       );
 
-      // Original CMS behavior:
-      // update an existing department-detail record only.
-      // Do not insert a missing record during normal editing.
-      if (user.roleId === 4) {
-        await AdminDetail.updateMany(
-          {
+      if (user.roleId === DEPARTMENT_ROLE_ID) {
+        const existingDepartmentDetail =
+          await AdminDetail.findOne({
             fk_admin_id: id,
-          },
-          {
-            $set: {
-              fk_department_id: user.departmentId,
+          })
+            .session(session)
+            .lean();
 
-              employee_id:
-                String(payload.eid ?? "").trim() || null,
+        const departmentDetailUpdate = {
+          fk_department_id: user.departmentId,
+          employee_id:
+            String(payload.eid ?? "").trim() || null,
+          update_date: now,
+          updated_by: actorId,
+          status: 1,
+        };
 
-              update_date: now,
-              updated_by: actorId,
-              status: 1,
+        if (existingDepartmentDetail) {
+          await AdminDetail.updateMany(
+            {
+              fk_admin_id: id,
             },
-          },
-          {
-            session,
-          }
-        );
+            {
+              $set: departmentDetailUpdate,
+            },
+            {
+              session,
+            }
+          );
+        } else {
+          const highestAdminDetail =
+            await AdminDetail.findOne(
+              {},
+              { admin_user_detail_id: 1 }
+            )
+              .sort({
+                admin_user_detail_id: -1,
+              })
+              .session(session)
+              .lean();
+
+          await Counter.updateOne(
+            {
+              _id: "adminUserDetailId",
+            },
+            {
+              $max: {
+                sequence_value: Math.max(
+                  216,
+                  Number(
+                    highestAdminDetail?.admin_user_detail_id || 0
+                  )
+                ),
+              },
+            },
+            {
+              upsert: true,
+              session,
+            }
+          );
+
+          const adminUserDetailId =
+            await getNextSequence(
+              "adminUserDetailId",
+              session
+            );
+
+          await AdminDetail.create(
+            [
+              {
+                admin_user_detail_id: adminUserDetailId,
+                fk_admin_id: id,
+                fk_department_id: user.departmentId,
+                employee_id:
+                  String(payload.eid ?? "").trim() || null,
+                created_by: actorId,
+                created_date: now,
+                updated_by: actorId,
+                update_date: now,
+                status: 1,
+              },
+            ],
+            { session }
+          );
+        }
       }
 
       // Do not rewrite tbl_admin_privilege here.
@@ -1838,11 +2012,13 @@ export async function getUserExportList({
   currentRoleId,
   roleId = "",
   status = "",
+  search = "",
 }) {
   const firstPage = await getUserList({
     currentRoleId,
     roleId,
     status,
+    search,
     page: 1,
   });
 
@@ -1853,6 +2029,7 @@ export async function getUserExportList({
       currentRoleId,
       roleId,
       status,
+      search,
       page,
     });
 
@@ -1861,18 +2038,18 @@ export async function getUserExportList({
 
   if (!records.length) return [];
 
-  // Resolve department names using the department IDs stored on tbl_admin.
+  // Department assignments are stored on tbl_admin_user_detail.
   const adminIds = records.map((user) => Number(user.admin_id));
 
-  const adminDepartmentRows = await Admin.find(
-    { admin_id: { $in: adminIds } },
-    { admin_id: 1, department_id: 1, _id: 0 }
+  const adminDepartmentRows = await AdminDetail.find(
+    { fk_admin_id: { $in: adminIds } },
+    { fk_admin_id: 1, fk_department_id: 1, _id: 0 }
   ).lean();
 
   const departmentIds = [
     ...new Set(
       adminDepartmentRows
-        .map((item) => Number(item.department_id))
+        .map((item) => Number(item.fk_department_id))
         .filter((id) => Number.isInteger(id) && id > 0)
     ),
   ];
@@ -1893,13 +2070,96 @@ export async function getUserExportList({
 
   const departmentByAdminId = new Map(
     adminDepartmentRows.map((item) => [
-      Number(item.admin_id),
-      departmentById.get(Number(item.department_id)) || "-",
+      Number(item.fk_admin_id),
+      departmentById.get(Number(item.fk_department_id)) || "-",
     ])
   );
 
   return records.map((user) => ({
     ...user,
-    department_name: departmentByAdminId.get(Number(user.admin_id)) || "-",
+    department_name:
+      Number(user.admin_upm_id) === DEPARTMENT_ROLE_ID
+        ? departmentByAdminId.get(Number(user.admin_id)) || "-"
+        : "-",
   }));
+}
+
+export async function permanentlyDeleteUser(
+  targetUserId,
+  actorUserId,
+  actorPrimaryRoleId,
+  { confirmSuperAdmin = false } = {}
+) {
+  if (Number(actorPrimaryRoleId) !== ROLE_IDS.SUPER_ADMIN) {
+    throw new Error("Only SuperAdmin is authorized to permanently delete users.");
+  }
+
+  const targetId = Number(targetUserId);
+  const actorId = Number(actorUserId);
+  if (!Number.isSafeInteger(targetId) || targetId < 1) {
+    throw new Error("Invalid user ID.");
+  }
+
+  if (targetId === actorId) {
+    throw new Error("You cannot delete your own currently logged-in account.");
+  }
+
+  const targetUser = await Admin.findOne({ admin_id: targetId }).lean();
+  if (!targetUser) {
+    throw new Error("User record not found.");
+  }
+
+  if (Number(targetUser.admin_upm_id) === ROLE_IDS.SUPER_ADMIN) {
+    const remainingSuperAdmins = await Admin.countDocuments({
+      admin_upm_id: ROLE_IDS.SUPER_ADMIN,
+      admin_status: 1,
+      admin_id: { $ne: targetId },
+    });
+    if (remainingSuperAdmins < 1) {
+      throw new Error("Cannot delete the last active SuperAdmin account.");
+    }
+    if (!confirmSuperAdmin) {
+      throw new Error("Explicit confirmation is required to delete a SuperAdmin account.");
+    }
+  }
+
+  // Controlled deletion sequence: remove role mappings and personal detail records first, then the account.
+  await PrivilegeAssignment.deleteMany({ admin_id: targetId });
+  await AdminDetail.deleteMany({ admin_id: targetId });
+  await Admin.deleteOne({ admin_id: targetId });
+
+  // Best-effort session invalidation and audit logging.
+  const db = mongoose.connection?.db;
+  const sessionsCollection = db?.collection?.("sessions");
+  if (typeof sessionsCollection?.deleteMany === "function") {
+    try {
+      await sessionsCollection.deleteMany({
+        session: { $regex: `"admin_id":${targetId}\\b` },
+      });
+    } catch (sessionError) {
+      console.error("Session cleanup warning after user deletion:", sessionError.message);
+    }
+  }
+
+  const logCollection = db?.collection?.("tbl_admin_activity_log");
+  if (typeof logCollection?.insertOne === "function") {
+    try {
+      const username = targetUser.admin_username || `admin_${targetId}`;
+      await logCollection.insertOne({
+        admin_id: actorId,
+        module: "User Management",
+        action: "USER_PERMANENTLY_DELETED",
+        record_id: targetId,
+        description: `Permanently deleted user #${targetId} (${username})`,
+        created_at: new Date(),
+      });
+    } catch (logError) {
+      console.error("Audit log warning after user deletion:", logError.message);
+    }
+  }
+
+  return {
+    admin_id: targetId,
+    deleted: true,
+  };
 }

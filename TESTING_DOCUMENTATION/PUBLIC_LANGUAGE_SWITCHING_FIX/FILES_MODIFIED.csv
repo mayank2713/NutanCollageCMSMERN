@@ -1,0 +1,2 @@
+File,Change Summary,Backend Modified
+client/src/features/public-website/pages/PublicModulePage.jsx,Updated pageTitle resolution to check module.module_name before falling back to module.title_hi in English mode,No

@@ -1,0 +1,2 @@
+Page / Module,English Field,Hindi Field,Fallback Order (EN),Fallback Order (HI)
+PublicModulePage (Academics / Department / etc.),module.title_en / module.module_name,module.title_hi,title_en -> module_name -> title_hi,title_hi -> module_name -> title_en

@@ -3,7 +3,10 @@ import mongoose from "mongoose";
 import AccessList from "./accessList.model.js";
 import AccessListLog from "./accessListLog.model.js";
 import Menu from "../menu/menu.model.js";
-import { getNextSequence } from "../../utils/counter.util.js";
+import {
+  getNextSequence,
+  initializeSequenceCounter,
+} from "../../utils/counter.util.js";
 import Admin from "../admin/admin.model.js";
 
 // --------------------
@@ -155,7 +158,7 @@ async function enrichAuditUsers(records) {
 // List
 // --------------------
 export async function getAllAccessLists() {
-  const records = await AccessList.find({ status: 1 })
+  const records = await AccessList.find()
     .sort({ id: -1 })
     .lean();
 
@@ -235,13 +238,18 @@ export async function createAccessList(
     );
   }
 
+  await initializeSequenceCounter(
+    ACCESS_LIST_COUNTER,
+    AccessList,
+    "id"
+  );
+
   const session = await mongoose.startSession();
 
   try {
     let createdRecord;
 
     await session.withTransaction(async () => {
-      // Generate ID using the project's shared counter utility.
       const id = await getNextSequence(
         ACCESS_LIST_COUNTER,
         session
@@ -287,6 +295,12 @@ export async function updateAccessList(
 
   await verifyMenuExists(validated.menu_id);
 
+  await initializeSequenceCounter(
+    ACCESS_LIST_LOG_COUNTER,
+    AccessListLog,
+    "log_id"
+  );
+
   const session = await mongoose.startSession();
 
   try {
@@ -327,7 +341,6 @@ export async function updateAccessList(
 
       await existing.save({ session });
 
-      // Generate audit log ID using shared counter utility.
       const logId = await getNextSequence(
         ACCESS_LIST_LOG_COUNTER,
         session
@@ -393,6 +406,12 @@ export async function deleteAccessList(
     throw new Error("Invalid Access List ID.");
   }
 
+  await initializeSequenceCounter(
+    ACCESS_LIST_LOG_COUNTER,
+    AccessListLog,
+    "log_id"
+  );
+
   const session = await mongoose.startSession();
 
   try {
@@ -424,7 +443,6 @@ export async function deleteAccessList(
       // Capture the original state.
       const oldRecord = existing.toObject();
 
-      // Generate audit log ID using shared counter utility.
       const logId = await getNextSequence(
         ACCESS_LIST_LOG_COUNTER,
         session

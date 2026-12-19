@@ -1,18 +1,30 @@
 import path from 'path';
 import fs from 'fs';
 
-import PrivilegeAssignment from '../privilegeAssignment/privilegeAssignment.model.js';
-
 import {
   listMappings,
+  listManageableUsers,
   getMappingOptions,
   createMapping,
   changeMappingStatus,
   setDefaultMapping,
+  getAccessibleMappingDocument,
 } from './userRoleMapping.service.js';
+import { ROLE_IDS } from '../role/rolePolicy.js';
 
-const role = (req) =>
-  Number(req.activePrivilege?.role_id ?? req.user?.admin_upm_id ?? 0);
+const role = (req) => {
+  const primaryRoleId = Number(
+    req.activePrivilege?.primary_role_id ?? 0
+  );
+
+  return primaryRoleId === ROLE_IDS.SUPER_ADMIN
+    ? primaryRoleId
+    : Number(
+        req.activePrivilege?.role_id ??
+          req.user?.admin_upm_id ??
+          0
+      );
+};
 
 const actor = (req) =>
   Number(req.user?.admin_id ?? req.user?.id ?? 0);
@@ -44,6 +56,26 @@ export const list = async (req, res) => {
     res.json({ success: true, data });
   } catch (e) {
     fail(res, e);
+  }
+};
+
+export const users = async (req, res) => {
+  try {
+    const result = await listManageableUsers({
+      currentRoleId: role(req),
+      roleId: req.query.roleId ?? '',
+      status: req.query.status ?? '',
+      page: req.query.page ?? 1,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'User list retrieved successfully.',
+      data: result.records,
+      pagination: result.pagination,
+    });
+  } catch (e) {
+    return fail(res, e);
   }
 };
 
@@ -117,13 +149,6 @@ export const makeDefault = async (req, res) => {
 
 export const getDocument = async (req, res) => {
   try {
-    if (![1, 2].includes(role(req))) {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized.',
-      });
-    }
-
     const name = path.basename(req.params.name || '');
 
     if (!/^[0-9]+-[a-f0-9-]+\.(pdf|jpg|png)$/i.test(name)) {
@@ -133,12 +158,12 @@ export const getDocument = async (req, res) => {
       });
     }
 
-    const exists = await PrivilegeAssignment.exists({
-      verification_doc: `/uploads/role-verifications/${name}`,
-      is_delete: 0,
+    const mapping = await getAccessibleMappingDocument({
+      verificationDoc: `/uploads/role-verifications/${name}`,
+      currentRoleId: role(req),
     });
 
-    if (!exists) {
+    if (!mapping) {
       return res.status(404).json({
         success: false,
         message: 'Document not found.',

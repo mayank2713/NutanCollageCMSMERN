@@ -27,10 +27,29 @@ export const logoutAdmin = async () => {
 
 
 // Request password reset
-export const requestPasswordReset = async (identifier, captcha) => {
+export const requestPasswordReset = async (identifier, captcha, deliveryMethod = "email") => {
   const response = await api.post("/auth/forgot-password", {
     identifier,
     captcha,
+    deliveryMethod,
+  });
+
+  return response.data;
+};
+
+export const lookupUsernameRecovery = async (username, captcha) => {
+  const response = await api.post("/auth/forgot-password/username", {
+    username,
+    captcha,
+  });
+
+  return response.data;
+};
+
+export const deliverUsernameRecovery = async (recoveryRef, deliveryMethod) => {
+  const response = await api.post("/auth/forgot-password/username/deliver", {
+    recoveryRef,
+    deliveryMethod,
   });
 
   return response.data;

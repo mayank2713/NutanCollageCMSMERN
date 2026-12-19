@@ -1,0 +1,12 @@
+Page Name,URL / Route,React Component,Backend API Endpoint,CMS Dependency,Language Support
+Homepage,/,PublicWebsite,/api/front-menu/public/site /api/front-menu/public/1 /api/front-menu/public/2,Website Settings + Front Menu + Modules,Bilingual (HI/EN)
+Page Search,/search,PublicPageSearch,/api/pages/public/search,Manage Page,Bilingual (HI/EN)
+CMS Page,/page/:slug,PublicPage,/api/front-menu/public/page/:slug,Manage Page,Bilingual (HI/EN)
+Public Module Listing,/module/:slug,PublicModulePage,/api/front-menu/public/module/:slug,Manage Modules,Bilingual (HI/EN)
+Message Board Detail,/message-board/:id,PublicMessageBoardDetailPage,/api/front-menu/public/record/message-board/:id,Manage Modules (Message Board),Bilingual (HI/EN)
+What's New Detail,/whats-new/:id,PublicWhatsNewDetailPage,/api/front-menu/public/record/whats-new/:id,Manage Modules (What's New),Bilingual (HI/EN)
+Feedback,/feedback,PublicFeedbackPage,/api/front-menu/public/feedback,Feedback Module,Bilingual (HI/EN)
+Department Detail,/department/:id,PublicDepartmentDetailPage,/api/front-menu/public/record/explore-departments/:id,Explore Departments,Bilingual (HI/EN)
+Service Detail,/service/:id,PublicServicePage,/api/front-menu/public/service/:id,Services Module,Bilingual (HI/EN)
+Event Detail,/event/:id,PublicEventPage,/api/front-menu/public/event/:id,Events Module,Bilingual (HI/EN)
+Dynamic Slug Resolver,/:slug,PublicRouteRedirect,/api/front-menu/public/resolve,Front Menu + Pages,Bilingual (HI/EN)

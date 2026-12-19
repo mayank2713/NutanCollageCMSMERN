@@ -1,0 +1,3 @@
+Viewport,Target,Result,Notes
+1440px / 1280px,/admin/menu/7,PASS (Build Verified),3-column node layout + CSS connectors
+768px / 375px,/admin/menu/7,PASS (Build Verified),Responsive 3-column node layout

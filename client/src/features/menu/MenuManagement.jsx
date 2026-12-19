@@ -2,22 +2,6 @@
 import { useEffect, useState } from "react";
 
 import {
-  DndContext,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  closestCenter,
-} from "@dnd-kit/core";
-
-import {
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-
-import { CSS } from "@dnd-kit/utilities";
-
-import {
   fetchMenuTree,
   fetchAllMenus,
   deleteMenu,
@@ -25,7 +9,7 @@ import {
 } from "../../services/menuService";
 
 import MenuForm from "./MenuForm";
-import "../../styles/menu-management.css";
+import HierarchicalMenuTree from "./HierarchicalMenuTree";
 
 import {
   flattenTree,
@@ -33,145 +17,6 @@ import {
   buildTree,
   createHierarchyPayload,
 } from "../../features/menu/menuTreeUtils";
-
-// ============================================================
-// SORTABLE MENU ROW
-// ============================================================
-
-function FlatSortableMenuRow({
-  menu,
-  expanded,
-  toggleExpand,
-  handleEdit,
-  handleDelete,
-  deletingMenuId,
-  hasChildren,
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: menu.id });
-
-  const isExpanded = expanded[menu.id];
-  const isDeleting = deletingMenuId === menu.id;
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.4 : 1,
-  };
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className="menu-tree-node"
-    >
-      <div
-        className={`menu-tree-row ${
-          menu.depth === 0 ? "menu-tree-root" : ""
-        }`}
-        data-level={menu.depth}
-      >
-        <div
-          className="menu-tree-name"
-          style={{
-            paddingLeft: `${menu.depth * 24}px`,
-          }}
-        >
-          {/* Drag Handle */}
-          <button
-            type="button"
-            className="menu-tree-drag-handle"
-            {...attributes}
-            {...listeners}
-            title="Drag to reorder or change parent"
-            aria-label={`Drag ${menu.menu_name}`}
-          >
-            ⠿
-          </button>
-
-          {/* Individual Expand / Collapse */}
-          {hasChildren ? (
-            <button
-              type="button"
-              className="menu-tree-toggle"
-              onClick={() => toggleExpand(menu.id)}
-              title={isExpanded ? "Collapse submenu" : "Expand submenu"}
-              aria-label={
-                isExpanded ? "Collapse submenu" : "Expand submenu"
-              }
-            >
-              {isExpanded ? "▼" : "▶"}
-            </button>
-          ) : (
-            <span className="menu-tree-toggle-placeholder" />
-          )}
-
-          {/* Menu Details */}
-          <div className="menu-tree-details">
-            <span className="menu-tree-title">
-              {menu.menu_name || "Unnamed Menu"}
-            </span>
-
-            <span className="menu-tree-controller">
-              Controller: {menu.controller_name || "-"}
-            </span>
-          </div>
-        </div>
-
-        {/* ID */}
-        <div className="menu-tree-id">
-          {menu.id}
-        </div>
-
-        {/* Order */}
-        <div className="menu-tree-order">
-          {menu.s_order ?? "-"}
-        </div>
-
-        {/* Status */}
-        <div className="menu-tree-status">
-          <span
-            className={`menu-status-badge ${
-              menu.is_active === 1
-                ? "menu-status-active"
-                : "menu-status-inactive"
-            }`}
-          >
-            {menu.is_active === 1 ? "Active" : "Inactive"}
-          </span>
-        </div>
-
-        {/* Actions */}
-        <div className="menu-tree-actions">
-          <button
-            type="button"
-            className="menu-tree-edit-button"
-            onClick={() => handleEdit(menu)}
-            disabled={deletingMenuId !== null}
-          >
-            Edit
-          </button>
-
-          <button
-            type="button"
-            className="menu-tree-delete-button"
-            onClick={() => handleDelete(menu)}
-            disabled={deletingMenuId !== null}
-          >
-            {isDeleting ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 
 // ============================================================
 // TREE HELPERS
@@ -259,18 +104,6 @@ function MenuManagement() {
   const [savingHierarchy, setSavingHierarchy] = useState(false);
 
   // ==========================================================
-  // DND SENSOR
-  // ==========================================================
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
-    })
-  );
-
-  // ==========================================================
   // LOAD MENUS
   // ==========================================================
 
@@ -278,7 +111,7 @@ function MenuManagement() {
     loadMenus();
   }, []);
 
-  const loadMenus = async () => {
+  async function loadMenus() {
     try {
       setLoading(true);
       setError("");
@@ -302,7 +135,7 @@ function MenuManagement() {
               expandAll(item.children);
             }
           });
-        };
+        }
 
         expandAll(treeResponse.data);
         setExpanded(expandedMenus);
@@ -591,6 +424,22 @@ function MenuManagement() {
     menus,
     expanded
   );
+  const treeRows = visibleMenus.map((menu) => ({
+    id: menu.id,
+    depth: menu.depth,
+    name: menu.menu_name,
+    subtitle: `Controller: ${menu.controller_name || "-"}`,
+    order: menu.s_order,
+    status: menu.is_active === 1 ? "Active" : "Inactive",
+    statusClass:
+      menu.is_active === 1
+        ? "menu-status-active"
+        : "menu-status-inactive",
+    hasChildren: flatMenus.some(
+      (item) => Number(item.p_menu_id) === Number(menu.id)
+    ),
+    source: menu,
+  }));
 
   // ==========================================================
   // RENDER
@@ -630,120 +479,22 @@ function MenuManagement() {
         </div>
       )}
 
-      {/* Saving Indicator */}
-      {savingHierarchy && (
-        <div className="menu-tree-message">
-          Saving menu hierarchy...
-        </div>
-      )}
-
-      {/* Menu Tree Card */}
-      <div className="menu-tree-card">
-
-        {/* Expand / Collapse Controls */}
-        <div className="menu-tree-controls">
-          <button
-            type="button"
-            onClick={handleExpandAll}
-            className="menu-tree-edit-button"
-          >
-            Expand All
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCollapseAll}
-            className="menu-tree-delete-button"
-          >
-            Collapse All
-          </button>
-        </div>
-
-        {/* Header */}
-        <div className="menu-tree-header">
-          <div className="menu-tree-header-name">
-            Menu Name
-          </div>
-
-          <div className="menu-tree-header-id">
-            ID
-          </div>
-
-          <div className="menu-tree-header-order">
-            Order
-          </div>
-
-          <div className="menu-tree-header-status">
-            Status
-          </div>
-
-          <div className="menu-tree-header-actions">
-            Actions
-          </div>
-        </div>
-
-        {/* Loading */}
-        {loading && (
-          <div className="menu-tree-message">
-            Loading menus...
-          </div>
-        )}
-
-        {/* Error */}
-        {!loading && error && (
-          <div className="menu-tree-error">
-            <p>{error}</p>
-
-            <button
-              className="menu-tree-retry"
-              type="button"
-              onClick={loadMenus}
-            >
-              Retry
-            </button>
-          </div>
-        )}
-
-        {/* Menu Tree */}
-        {!loading && !error && menus.length > 0 && (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={visibleMenus.map((menu) => menu.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              <div className="menu-tree-list">
-                {visibleMenus.map((menu) => (
-                  <FlatSortableMenuRow
-                    key={menu.id}
-                    menu={menu}
-                    expanded={expanded}
-                    toggleExpand={toggleExpand}
-                    handleEdit={handleEdit}
-                    handleDelete={handleDelete}
-                    deletingMenuId={deletingMenuId}
-                    hasChildren={flatMenus.some(
-                      (item) =>
-                        Number(item.p_menu_id) === Number(menu.id)
-                    )}
-                  />
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
-        )}
-
-        {/* Empty State */}
-        {!loading && !error && menus.length === 0 && (
-          <div className="menu-tree-message">
-            No menus found.
-          </div>
-        )}
-
-      </div>
+      <HierarchicalMenuTree
+        rows={treeRows}
+        expanded={expanded}
+        toggleExpand={toggleExpand}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        deletingId={deletingMenuId}
+        isBusy={deletingMenuId !== null}
+        onDragEnd={handleDragEnd}
+        onExpandAll={handleExpandAll}
+        onCollapseAll={handleCollapseAll}
+        onRetry={loadMenus}
+        isSaving={savingHierarchy}
+        loading={loading}
+        error={error}
+      />
     </div>
   );
 }

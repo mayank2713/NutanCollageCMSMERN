@@ -4,6 +4,7 @@ import activePrivilegeMiddleware from '../../middlewares/activePrivilege.middlew
 
 import {
   list,
+  users,
   options,
   create,
   updateStatus,
@@ -16,6 +17,7 @@ const router = express.Router();
 router.use(authMiddleware, activePrivilegeMiddleware);
 
 router.get('/', list);
+router.get('/users', users);
 router.get('/options', options);
 router.get('/document/:name', getDocument);
 router.post('/', create);

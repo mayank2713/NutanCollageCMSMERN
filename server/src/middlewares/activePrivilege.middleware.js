@@ -24,10 +24,26 @@ const activePrivilegeMiddleware = async (req, res, next) => {
     // Do not silently replace an invalid assignment.
     // --------------------------------------------------
     if (req.session.active_assignment_id) {
-      resolved = await resolveAssignment(
-        req.user.admin_id,
-        req.session.active_assignment_id
-      );
+      try {
+        resolved = await resolveAssignment(
+          req.user.admin_id,
+          req.session.active_assignment_id
+        );
+      } catch (error) {
+        if (error.message !== "ASSIGNMENT_GRANT_NOT_AUTHORIZED") {
+          throw error;
+        }
+
+        req.session.active_assignment_id = null;
+        await new Promise((resolve, reject) => {
+          req.session.save((saveError) => {
+            if (saveError) reject(saveError);
+            else resolve();
+          });
+        });
+
+        resolved = await resolvePrimaryRole(req.user.admin_id);
+      }
     } else {
       // --------------------------------------------------
       // 2. Try the eligible default privilege assignment.
@@ -73,6 +89,7 @@ const activePrivilegeMiddleware = async (req, res, next) => {
       role_name: resolved.role.upm_name,
       role_description: resolved.role.upm_description,
       role_range: resolved.role.upm_range,
+      primary_role_id: resolved.primaryRoleId,
 
       source: resolved.source,
 
@@ -120,6 +137,10 @@ const activePrivilegeMiddleware = async (req, res, next) => {
       ASSIGNMENT_NOT_ELIGIBLE: [
         403,
         "Privilege assignment is not currently eligible.",
+      ],
+      ASSIGNMENT_GRANT_NOT_AUTHORIZED: [
+        403,
+        "This privilege assignment was not granted under the authorized role policy.",
       ],
       ASSIGNED_ROLE_NOT_FOUND_OR_INACTIVE: [
         403,

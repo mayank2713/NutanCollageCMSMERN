@@ -1,0 +1,7 @@
+Public Section,CMS Module,MongoDB Collection,Backend API,Public Component,Integration Status
+Header & Top/Footer Nav,Front Menu,tbl_menus,/api/front-menu/public/1 & /2,PublicNavigation / PublicLayout,VERIFIED LIVE
+Website Settings & Logos,Website Settings,comm_settings,/api/front-menu/public/site,PublicWebsite / PublicLayout,VERIFIED LIVE
+CMS Static Pages (HI/EN),Manage Page,tbl_pages,/api/front-menu/public/page/:slug,PublicPage,VERIFIED LIVE
+Public Page Search,Manage Page,tbl_pages,/api/pages/public/search,PublicPageSearch,VERIFIED LIVE
+Notices / Events / Gallery / Message Board,Manage Modules,comm_noticeboard comm_events tbl_photo_gallery comm_messages,/api/front-menu/public/module/:slug & /record/:moduleKey/:id,PublicModulePage / Detail Pages,VERIFIED LIVE
+Social Links,Social Links,comm_social,/api/front-menu/public/site,PublicLayout,VERIFIED LIVE

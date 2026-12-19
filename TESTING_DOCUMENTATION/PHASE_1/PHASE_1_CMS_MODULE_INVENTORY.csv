@@ -1,0 +1,19 @@
+Module Name,Frontend Route,React Component,Backend Endpoint Prefix,Router File,Operations,Role Requirements
+Authentication,/login /forgot-password /reset-password/:token,Login ForgotPassword ResetPassword,/api/auth,auth.routes.js,Captcha Login Logout Me ForgotPassword ResetPassword,Public / Session
+Profile,/admin/profile /admin/change-password,Profile ChangePassword,/api/profile,profile.routes.js,Get Update ChangePassword MobileOTP,Authenticated
+Dashboard,/admin/dashboard,Dashboard,N/A,N/A,View dashboard,Authenticated
+Admin Menu,/admin/menu/7,MenuManagement,/api/menus,menu.routes.js,Tree List Create Update Delete Reorder,SuperAdmin Only
+Menu Modules,/admin/menu/14 /admin/menu-modules/*,MenuModuleManagement MenuModuleForm,/api/menu-modules,menuModule.routes.js,List Detail Create Update Delete,SuperAdmin Only
+Role Management,/admin/menu/6 /admin/roles/*,RoleManagement RoleForm,/api/roles,role.routes.js,List PrivilegeTree Detail Create Update,SuperAdmin Only
+Access List,/admin/menu/8 /admin/access-list/*,AccessListManagement AccessListForm,/api/access-list,accessList.routes.js,List Menus Detail Create Update Delete,SuperAdmin Only
+ACL,/admin/menu/9 /admin/acl/*,ACLManagement ACLForm,/api/acl,acl.routes.js,List Roles Modules Detail Create Update Delete,SuperAdmin Only
+User Management,/admin/menu/4 /admin/users/:id/edit,UserManagement UserEdit,/api/users,user.routes.js,List ExportExcel Create Detail History Update,requireUserManagementAccess
+User & Role Mapping,/admin/menu/25 /admin/user-role-mapping/*,UserRoleMapping UserRoleMappingDetails UserRoleMappingForm,/api/user-role-mapping,userRoleMapping.routes.js,List Users Options Document Create Status Default,Active Privilege
+Admin Mapping & Designations,Dropdowns in User Management,UserManagement UserEdit,/api/admin-mapping,adminMapping.routes.js,List Designations MasterDesignations Departments,Active Privilege
+Master Management,/admin/masters/*,ContactMasterManagement PortalMaintenanceManagement,/api/masters,masterManagement.routes.js,List Create Update Delete Restore PermanentDelete Maintenance,Active Privilege / SuperAdmin
+Front Menu,/admin/menu/15 /16 /26 /admin/front-menu/*,FrontMenuManagement FrontMenuForm,/api/front-menu,frontMenu.routes.js,Options List Detail Create Update Hierarchy Delete,Active Privilege
+Manage Page,/admin/menu/5 /admin/pages/*,PageManagement PageForm,/api/pages,page.routes.js,List Uploads Detail Create SetDefault Update Delete,Active Privilege
+Manage Modules,/admin/manage-modules/*,ManageModuleManagement ManageModuleForm,/api/manage-modules,manageModule.routes.js,List Options Detail Create Update Delete Restore PermanentDelete Order,Active Privilege
+Website Settings,/admin/menu/3 /admin/settings/*,WebsiteSettingsManagement WebsiteSettingsAdd WebsiteSettingsEdit WebsiteSettingsUploadClear,/api/settings,settings.routes.js,List Records Detail Create Update Uploads EditorImages EditorFiles,requireSettingsAccess
+Manage Activity,/admin/activities/*,ManageActivityManagement ActivityManagement ActivityForm,/api/activities,activity.routes.js,Overview Export Options Records Create Detail Update Delete Budget,requireActivityAccess
+Front User,/admin/front-users/*,FrontUserManagement FrontUserDetails,/api/front-users,frontUser.routes.js,List Detail Update,requireFrontUserMenuAccess

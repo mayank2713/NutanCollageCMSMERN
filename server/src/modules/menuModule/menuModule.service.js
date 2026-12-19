@@ -94,16 +94,8 @@ const validateModuleData = (data, isCreate = false) => {
     errors.push("Module URL is required.");
   } else if (module_url.length > 100) {
     errors.push("Module URL cannot exceed 100 characters.");
-  } else if (isCreate) {
-    try {
-      const parsed = new URL(module_url);
-
-      if (!["http:", "https:"].includes(parsed.protocol)) {
-        errors.push("Please enter a valid URL.");
-      }
-    } catch {
-      errors.push("Please enter a valid URL.");
-    }
+  } else if (/^(javascript|data|vbscript):/i.test(module_url)) {
+    errors.push("Please enter a valid module URL.");
   }
 
   return errors;

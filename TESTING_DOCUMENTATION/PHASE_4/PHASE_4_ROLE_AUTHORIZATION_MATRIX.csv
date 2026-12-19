@@ -1,0 +1,5 @@
+Role,Admin Master Access,User Management,User Role Mapping,CMS Content & Pages,Browser Verification,Automated Test Verification
+SuperAdmin (Role 1),Full Unrestricted (Primary Role),Full Scope,Full Scope,Full Scope,VERIFIED LIVE,VERIFIED (183/183)
+Administrator (Role 2),Denied (403),Menu-Permitted Scope Only,Role-3 Targets Only,Permitted Scope,BLOCKED (No Browser Session),VERIFIED (Unit Tests)
+Publisher,Denied (403),Denied (403),Denied (403),Permitted Content Scope,BLOCKED (No Browser Session),VERIFIED (Unit Tests)
+Editor,Denied (403),Denied (403),Denied (403),Permitted Content Scope,BLOCKED (No Browser Session),VERIFIED (Unit Tests)

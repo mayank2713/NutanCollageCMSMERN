@@ -1,0 +1,4 @@
+Role,Account / Session,Route Tested,Result,Evidence
+Administrator (Role 2),No authorized session available,All Admin routes,BLOCKED — NO AUTHORIZED SESSION,No Administrator credentials/session provided
+Publisher (Role 3),No authorized session available,All Admin routes,BLOCKED — NO AUTHORIZED SESSION,No Publisher credentials/session provided
+Editor (Role 4),No authorized session available,All Admin routes,BLOCKED — NO AUTHORIZED SESSION,No Editor credentials/session provided

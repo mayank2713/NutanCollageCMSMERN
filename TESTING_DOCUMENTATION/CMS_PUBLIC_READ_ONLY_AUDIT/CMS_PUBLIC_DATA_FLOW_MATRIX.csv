@@ -1,0 +1,8 @@
+CMS Module,MongoDB Collection,Backend API,Public API,React Consumer,Browser Status
+Website Settings,comm_settings,/api/settings,/api/front-menu/public/site,PublicLayout / PublicWebsite,PASS — VERIFIED LIVE
+Social Links,comm_social,/api/manage-modules/social-links,/api/front-menu/public/site,PublicLayout,PASS — VERIFIED LIVE
+Front Menu,tbl_menus,/api/front-menu,/api/front-menu/public/1 & /2 & /3,PublicNavigation / PublicLayout,PASS — VERIFIED LIVE
+Manage Page,tbl_pages,/api/pages,/api/front-menu/public/page/:slug & /api/pages/public/default,PublicPage / PublicWebsite,PASS — VERIFIED LIVE
+Public Search,tbl_pages,/api/pages,/api/pages/public/search,PublicPageSearch,PASS — VERIFIED LIVE
+Notice Board / Events / Gallery / Message Board / Departments,comm_noticeboard comm_events tbl_photo_gallery comm_messages comm_explore_departments,/api/manage-modules/*,/api/front-menu/public/module/:slug & /record/:moduleKey/:id,PublicModulePage / Detail Pages,PASS — VERIFIED LIVE
+Feedback,comm_feedback,N/A,POST /api/front-menu/public/feedback,PublicFeedbackPage,NOT VERIFIED — WRITE TEST PROHIBITED

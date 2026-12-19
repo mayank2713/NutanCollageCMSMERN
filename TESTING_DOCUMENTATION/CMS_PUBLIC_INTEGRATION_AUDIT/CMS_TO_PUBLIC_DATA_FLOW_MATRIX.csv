@@ -1,0 +1,8 @@
+Feature,Admin CMS Module,MongoDB Collection,Public API,Public Component,Status
+Website Settings & Logos,Website Settings,comm_settings,/api/front-menu/public/site,PublicLayout / PublicWebsite,PASS — VERIFIED LIVE END TO END
+Social Links,Social Links,comm_social,/api/front-menu/public/site,PublicLayout,PASS — VERIFIED LIVE END TO END
+Top & Footer Navigation,Front Menu,tbl_menus,/api/front-menu/public/1 & /2,PublicNavigation / PublicLayout,PASS — VERIFIED LIVE END TO END
+Static CMS Pages (HI/EN),Manage Page,tbl_pages,/api/front-menu/public/page/:slug & /api/pages/public/default,PublicPage / PublicWebsite,PASS — VERIFIED LIVE END TO END
+Public Page Search,Manage Page,tbl_pages,/api/pages/public/search,PublicPageSearch,PASS — VERIFIED LIVE END TO END
+Notices / Events / Gallery / Message Board / Departments,Manage Modules,comm_noticeboard comm_events tbl_photo_gallery comm_messages comm_explore_departments,/api/front-menu/public/module/:slug & /record/:moduleKey/:id,PublicModulePage / Detail Pages,PASS — VERIFIED LIVE END TO END
+Feedback Form Submission,Feedback,comm_feedback,POST /api/front-menu/public/feedback,PublicFeedbackPage,NOT VERIFIED — WRITE TEST REQUIRED

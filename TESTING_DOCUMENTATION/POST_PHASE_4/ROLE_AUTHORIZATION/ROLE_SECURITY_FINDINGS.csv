@@ -1,0 +1,3 @@
+Finding ID,Severity,Summary,Status
+SEC-ROLE-001,Informational,Primary-role enforcement prevents privilege escalation via active role switching,VERIFIED BY AUTOMATED TEST
+SEC-ROLE-002,Informational,Live browser verification for Administrator/Publisher/Editor pending authorized sessions,BLOCKED — NO AUTHORIZED SESSION

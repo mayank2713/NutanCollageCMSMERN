@@ -1,0 +1,7 @@
+Route,Component,Refresh Behavior,Responsive (1280px / 375px),Status
+/,PublicWebsite,Clean,No overflow (1265<=1280 / 375<=375),PASS — VERIFIED LIVE END TO END
+/page/about-commission,PublicPage,Clean,Clean,PASS — VERIFIED LIVE END TO END
+/module/photo-gallery,PublicModulePage,Clean,Clean,PASS — VERIFIED LIVE END TO END
+/message-board/details/8,PublicMessageBoardDetailPage,Clean,Clean,PASS — VERIFIED LIVE END TO END
+/search?q=college,PublicPageSearch,Clean,Clean,PASS — VERIFIED LIVE END TO END
+/feedback,PublicFeedbackPage,Clean,Clean,PASS — BROWSER VERIFIED (Read-Only)

@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test src/modules/page/page.service.test.js src/modules/frontMenu/legacyMessageId.test.js src/modules/frontMenu/frontMenu.service.test.js src/modules/manageModules/manageModule.service.test.js src/modules/manageModules/manageModule.routes.test.js src/modules/masterManagement/masterManagement.service.test.js src/modules/settings/settings.service.test.js src/modules/settings/settings.uploads.service.test.js src/modules/settings/settings.routes.test.js src/modules/adminMapping/adminMapping.service.test.js src/modules/activity/activity.service.test.js src/modules/frontUser/frontUser.service.test.js src/modules/frontUser/frontUser.routes.test.js src/modules/auth/auth.service.test.js src/modules/profile/profile.service.test.js src/modules/user/user.service.test.js src/modules/user/user.routes.test.js src/modules/userRoleMapping/userRoleMapping.service.test.js src/middlewares/auth.middleware.test.js src/middlewares/activePrivilege.middleware.test.js src/modules/role/rolePolicy.test.js src/middlewares/superAdminOnly.middleware.test.js scripts/migratePortalMaintenance.test.js src/utils/counter.util.test.js src/modules/role/role.controller.test.js src/modules/adminMasterRead.test.js",
+    "migrate:portal-maintenance": "node scripts/migratePortalMaintenance.js",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js"
   },
@@ -23,6 +24,9 @@
     "express-session": "^1.19.0",
     "helmet": "^8.3.0",
     "mongoose": "^9.12.3",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.8",
+    "sanitize-html": "^2.19.0",
     "svg-captcha": "^1.4.0"
   },
   "devDependencies": {

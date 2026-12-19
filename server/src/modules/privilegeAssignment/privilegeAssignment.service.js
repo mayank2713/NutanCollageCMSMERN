@@ -3,16 +3,22 @@ import PrivilegeAssignment from "./privilegeAssignment.model.js";
 import Role from "../role/role.model.js";
 import Menu from "../menu/menu.model.js";
 import Admin from "../admin/admin.model.js";
+import { canActivateMappedAssignment } from "../role/rolePolicy.js";
 
 // --------------------------------------------------
 // Determine whether an assignment is currently eligible
 // --------------------------------------------------
-const isDateEligible = (assignment, now = new Date()) => {
+export const isAssignmentDateEligible = (
+  assignment,
+  now = new Date(),
+  allowUndatedDefault = false
+) => {
   const fromDate = assignment.from_date;
   const toDate = assignment.to_date;
 
   if (fromDate == null && toDate == null) {
-    return Number(assignment.is_default) === 1;
+    return allowUndatedDefault ||
+      Number(assignment.is_default) === 1;
   }
 
   if (fromDate == null || toDate == null) {
@@ -29,6 +35,42 @@ const isDateEligible = (assignment, now = new Date()) => {
   return now >= from && now <= to;
 };
 
+const getAssignmentGrantorRoleId = async (assignment) => {
+  const grantorId = Number(assignment.added_by);
+
+  if (!Number.isInteger(grantorId) || grantorId < 1) {
+    return null;
+  }
+
+  const grantor = await Admin.findOne({
+    admin_id: grantorId,
+  })
+    .select("admin_id admin_upm_id")
+    .lean();
+
+  return grantor ? Number(grantor.admin_upm_id) : null;
+};
+
+export const isAssignmentAuthorizedForPrimaryRole = async (
+  assignment,
+  primaryRoleId
+) => {
+  const assignmentRoleId = Number(assignment.fk_upm_id);
+
+  if (assignmentRoleId === Number(primaryRoleId)) {
+    return true;
+  }
+
+  const grantorRoleId =
+    await getAssignmentGrantorRoleId(assignment);
+
+  return canActivateMappedAssignment({
+    primaryRoleId,
+    assignmentRoleId,
+    grantorRoleId,
+  });
+};
+
 // --------------------------------------------------
 // Get eligible assignments belonging to this admin
 // --------------------------------------------------
@@ -39,18 +81,46 @@ export const getEligibleAssignments = async (adminId) => {
     throw new Error("INVALID_ADMIN_ID");
   }
 
-  const assignments = await PrivilegeAssignment.find({
-    fk_admin_id: numericAdminId,
-    status: 1,
-    is_delete: 0,
-  })
-    .sort({ id: 1 })
-    .lean();
+  const [admin, assignments] = await Promise.all([
+    Admin.findOne({
+      admin_id: numericAdminId,
+      admin_status: 1,
+    })
+      .select("admin_id admin_upm_id")
+      .lean(),
 
+    PrivilegeAssignment.find({
+      fk_admin_id: numericAdminId,
+      status: 1,
+      is_delete: 0,
+    })
+      .sort({ id: 1 })
+      .lean(),
+  ]);
+
+  if (!admin) {
+    throw new Error("ADMIN_NOT_FOUND_OR_INACTIVE");
+  }
+
+  const primaryRoleId = Number(admin.admin_upm_id);
   const now = new Date();
+  const dateEligibleAssignments = assignments.filter(
+    (assignment) =>
+      isAssignmentDateEligible(assignment, now)
+  );
 
-  return assignments.filter((assignment) =>
-    isDateEligible(assignment, now)
+  return Promise.all(
+    dateEligibleAssignments.map(async (assignment) => ({
+      assignment,
+      authorized: await isAssignmentAuthorizedForPrimaryRole(
+        assignment,
+        primaryRoleId
+      ),
+    }))
+  ).then((results) =>
+    results
+      .filter((result) => result.authorized)
+      .map((result) => result.assignment)
   );
 };
 
@@ -173,19 +243,47 @@ export const resolveAssignment = async (adminId, assignmentId) => {
     throw new Error("INVALID_ASSIGNMENT_ID");
   }
 
-  const assignment = await PrivilegeAssignment.findOne({
-    id: numericAssignmentId,
-    fk_admin_id: numericAdminId,
-    status: 1,
-    is_delete: 0,
-  }).lean();
+  const [admin, assignment] = await Promise.all([
+    Admin.findOne({
+      admin_id: numericAdminId,
+      admin_status: 1,
+    })
+      .select("admin_id admin_upm_id")
+      .lean(),
+
+    PrivilegeAssignment.findOne({
+      id: numericAssignmentId,
+      fk_admin_id: numericAdminId,
+      status: 1,
+      is_delete: 0,
+    }).lean(),
+  ]);
+
+  if (!admin) {
+    throw new Error("ADMIN_NOT_FOUND_OR_INACTIVE");
+  }
 
   if (!assignment) {
     throw new Error("ASSIGNMENT_NOT_FOUND_OR_UNAUTHORIZED");
   }
 
-  if (!isDateEligible(assignment)) {
+  if (!isAssignmentDateEligible(assignment)) {
     throw new Error("ASSIGNMENT_NOT_ELIGIBLE");
+  }
+
+  const primaryRoleId = Number(admin.admin_upm_id);
+
+  if (!Number.isInteger(primaryRoleId) || primaryRoleId < 1) {
+    throw new Error("PRIMARY_ROLE_NOT_CONFIGURED");
+  }
+
+  if (
+    !(await isAssignmentAuthorizedForPrimaryRole(
+      assignment,
+      primaryRoleId
+    ))
+  ) {
+    throw new Error("ASSIGNMENT_GRANT_NOT_AUTHORIZED");
   }
 
   const role = await Role.findOne({
@@ -202,6 +300,7 @@ export const resolveAssignment = async (adminId, assignmentId) => {
   return {
     assignment,
     role,
+    primaryRoleId,
     menuIds,
     menus,
     source: "privilege_assignment",
@@ -273,6 +372,7 @@ export const resolvePrimaryRole = async (adminId) => {
   return {
     assignment: null,
     role,
+    primaryRoleId: roleId,
     menuIds,
     menus,
     source: "primary_role",

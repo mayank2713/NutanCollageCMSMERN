@@ -1,0 +1,12 @@
+Method,Endpoint,Controller / Router,MongoDB Collection,HTTP Status,Consumer,Status
+GET,/api/front-menu/public/site,frontMenu.routes.js,comm_settings comm_social,200,PublicLayout / PublicWebsite,PASS — VERIFIED LIVE END TO END
+GET,/api/front-menu/public/1,frontMenu.routes.js,tbl_menus,200,PublicNavigation,PASS — VERIFIED LIVE END TO END
+GET,/api/front-menu/public/2,frontMenu.routes.js,tbl_menus,200,PublicLayout,PASS — VERIFIED LIVE END TO END
+GET,/api/front-menu/public/3,frontMenu.routes.js,tbl_menus,200,Side Menu,PASS — VERIFIED LIVE END TO END
+GET,/api/front-menu/public/page/:slug,frontMenu.routes.js,tbl_pages,200,PublicPage,PASS — VERIFIED LIVE END TO END
+GET,/api/front-menu/public/module/:slug,frontMenu.routes.js,Manage Modules collections,200,PublicModulePage,PASS — VERIFIED LIVE END TO END
+GET,/api/front-menu/public/record/:moduleKey/:id,frontMenu.routes.js,Manage Modules collections,200,Detail Pages,PASS — VERIFIED LIVE END TO END
+GET,/api/front-menu/public/resolve,frontMenu.routes.js,tbl_menus tbl_pages,200,PublicRouteRedirect,PASS — API AND DATABASE VERIFIED
+GET,/api/pages/public/default,page.routes.js,tbl_pages,200,PublicWebsite,PASS — VERIFIED LIVE END TO END
+GET,/api/pages/public/search,page.routes.js,tbl_pages,200,PublicPageSearch,PASS — VERIFIED LIVE END TO END
+POST,/api/front-menu/public/feedback,frontMenu.routes.js,comm_feedback,N/A,PublicFeedbackPage,NOT VERIFIED — WRITE TEST REQUIRED

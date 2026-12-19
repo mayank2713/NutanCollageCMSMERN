@@ -1,0 +1,3 @@
+File,Change Summary,Backend Modified
+client/src/features/menu/HierarchicalMenuTree.jsx,Added Lucide icons (GripVertical ChevronRight Folder FileText) + .menu-tree-connector + is-expanded/is-dragging states,No
+client/src/styles/menu-management.css,Added modern node cards vertical/horizontal CSS connectors and smooth toggle rotation,No

@@ -1,0 +1,2 @@
+Collection,Record ID,Operation,Verified Via,Final State
+tbl_pages,53,CREATE -> READ -> UPDATE -> SOFT DELETE,Live SuperAdmin Browser (/admin/menu/5),Soft-deleted (isdelete=1); active count restored to 21

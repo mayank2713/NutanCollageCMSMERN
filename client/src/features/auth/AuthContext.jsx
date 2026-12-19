@@ -2,7 +2,8 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  useCallback,
+  useRef,
   useState,
 } from "react";
 
@@ -16,35 +17,53 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [admin, setAdmin] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [roleName, setRoleName] = useState("");
+  const [sessionChecked, setSessionChecked] = useState(false);
+  const sessionCheckPromise = useRef(null);
 
-  // Check existing session when application starts
-  useEffect(() => {
-    const verifySession = async () => {
-      try {
-        const response = await getCurrentAdmin();
-        setAdmin(response.data.admin);
-      } catch (error) {
-        setAdmin(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    verifySession();
+  const setRoleFromPrivilege = useCallback((name) => {
+    setRoleName(String(name ?? "").trim());
   }, []);
+
+  const completePasswordChange = useCallback(() => {
+    setAdmin((currentAdmin) =>
+      currentAdmin
+        ? { ...currentAdmin, must_change_password: false }
+        : currentAdmin
+    );
+  }, []);
+
+  const ensureSession = useCallback(() => {
+    if (sessionChecked) return Promise.resolve();
+    if (!sessionCheckPromise.current) {
+      sessionCheckPromise.current = getCurrentAdmin()
+        .then((response) => {
+          const currentAdmin = response?.data?.admin ?? null;
+          setAdmin(currentAdmin);
+          if (!currentAdmin) setRoleName("");
+        })
+        .catch(() => {
+          setAdmin(null);
+          setRoleName("");
+        })
+        .finally(() => setSessionChecked(true));
+    }
+    return sessionCheckPromise.current;
+  }, [sessionChecked]);
 
   // Login
   const login = async (username, password, captcha) => {
-  const response = await loginAdmin({
-    username,
-    password,
-    captcha,
-  });
+    const response = await loginAdmin({
+      username,
+      password,
+      captcha,
+    });
 
-  setAdmin(response.data.admin);
-  return response;
-};
+    setAdmin(response.data.admin);
+    setRoleName("");
+    setSessionChecked(true);
+    return response;
+  };
 
   // Logout
   const logout = async () => {
@@ -52,13 +71,19 @@ export function AuthProvider({ children }) {
       await logoutAdmin();
     } finally {
       setAdmin(null);
+      setRoleName("");
+      setSessionChecked(true);
     }
   };
 
   const value = {
     admin,
-    loading,
+    roleName,
+    setRoleFromPrivilege,
+    completePasswordChange,
+    loading: !sessionChecked,
     isAuthenticated: Boolean(admin),
+    ensureSession,
     login,
     logout,
   };
@@ -70,6 +95,8 @@ export function AuthProvider({ children }) {
   );
 }
 
+// The provider and its hook share this context module intentionally.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
 

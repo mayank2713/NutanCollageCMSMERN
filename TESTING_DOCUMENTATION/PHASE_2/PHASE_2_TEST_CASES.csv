@@ -1,0 +1,18 @@
+Test Case ID,Module,Feature,Expected Result,Actual Result,Status,Browser URL,API Endpoint,HTTP Status,Issue ID
+TC-P2-001,Dashboard,Admin Dashboard,Loads with SuperAdmin session,Loaded Welcome: Super Admin,PASS,/admin/dashboard,N/A,200,
+TC-P2-002,Profile,View Profile,Displays profile details,Loaded VIEW PROFILE DETAILS,PASS,/admin/profile,/api/profile,200,
+TC-P2-003,Profile,Change Password Form,Renders password form,Rendered Current/New/Confirm fields,PASS,/admin/change-password,N/A,200,
+TC-P2-004,Admin Menu,Menu Tree & List,Loads menu tree and form,Loaded tree and form,PASS,/admin/menu/7,/api/menus/tree,200,
+TC-P2-005,Role Management,Role List,Loads 4 roles,Loaded 4 roles,PASS,/admin/menu/6,/api/roles,200,
+TC-P2-006,Access List,Access List,Loads 41 records,Loaded 41 records,PASS,/admin/menu/8,/api/access-list,200,
+TC-P2-007,ACL,ACL List,Loads 2 records,Loaded 2 records,PASS,/admin/menu/9,/api/acl,200,
+TC-P2-008,Menu Modules,Module List,Loads 21 records,Loaded 21 records,PASS,/admin/menu/14,/api/menu-modules,200,
+TC-P2-009,User Management,User List,Loads 6 users (3 Admin 2 Editor 1 SuperAdmin),Loaded 6 users,PASS,/admin/menu/4,/api/users,200,
+TC-P2-010,User & Role Mapping,View Mapping Details,Opens mapping details for all 4 users + refresh + back,All 4 loaded cleanly,PASS,/admin/user-role-mapping/:userId,/api/user-role-mapping,200,
+TC-P2-011,Website Settings,Settings List,Loads 1 saved record,Loaded 1 record,PASS,/admin/menu/3,/api/settings/records,200,
+TC-P2-012,Manage Page,Page List & CKEditor 4,Loads 21 pages & CKEditor 4.25.2-lts,21 pages + window.CKEDITOR 4.25.2-lts verified,PASS,/admin/pages/new,/api/pages,200,
+TC-P2-013,Manage Modules,Direct List URL,Loads module list,Redirected to /login (routed via /admin/menu/:id),PARTIAL,/admin/manage-modules/notice-board,N/A,N/A,DEF-P2-001
+TC-P2-014,Manage Activity,Direct List URL,Loads activity overview,Redirected to /login (routed via /admin/menu/:id),PARTIAL,/admin/activities,N/A,N/A,DEF-P2-001
+TC-P2-015,Front User,Direct List URL,Loads front users,Redirected to /login (routed via /admin/menu/:id),PARTIAL,/admin/front-users,N/A,N/A,DEF-P2-001
+TC-P2-016,Write Operations,Persistent CRUD,Skipped per read-only policy,Not executed,NOT TESTED,N/A,POST/PUT/PATCH/DELETE,N/A,
+TC-P2-017,Role-Based Browser,Administrator/Publisher/Editor,Verify restricted access in browser,No non-SuperAdmin session provided,BLOCKED,N/A,N/A,N/A,

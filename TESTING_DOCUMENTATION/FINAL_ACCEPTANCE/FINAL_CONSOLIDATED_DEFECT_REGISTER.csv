@@ -1,0 +1,4 @@
+Issue ID,Severity,Module,Summary,Current Status
+ISS-001,Medium,Core Express App,/uploads/* 404 returned HTML ENOENT error page,FIXED AND VERIFIED (JSON 404 in server/src/app.js)
+DEF-P2-001,Low,Frontend Routing,Direct list URLs redirect to /login,CLOSED (EXPECTED ROUTING BEHAVIOR — uses /admin/menu/:menuId)
+DEF-P2-002,Low,External Integration,ux4g.gov.in/docsapi/track CORS net::ERR_FAILED,OPEN (Third-Party)

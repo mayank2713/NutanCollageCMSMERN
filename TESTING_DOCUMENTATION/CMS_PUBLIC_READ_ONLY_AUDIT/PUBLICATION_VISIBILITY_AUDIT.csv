@@ -1,0 +1,3 @@
+Rule,Collection,Public API Behavior,Status
+Active/Non-Deleted Only,tbl_pages tbl_menus comm_*,Filters isdelete=0 and active status,PASS — VERIFIED LIVE
+Draft/Unpublished Exclusion,tbl_pages,Unpublished pages excluded from public search & page routes,PASS — API AND DATABASE VERIFIED

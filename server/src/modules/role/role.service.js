@@ -2,21 +2,14 @@ import mongoose from "mongoose";
 import Role from "./role.model.js";
 import RoleLog from "./roleLog.model.js";
 import Menu from "../menu/menu.model.js";
-import Counter from "../menu/counter.model.js";
-import { getNextSequence } from "../../utils/counter.util.js";
+import {
+  getNextSequence,
+  initializeSequenceCounter,
+} from "../../utils/counter.util.js";
 
 const ROLE_COUNTER_NAME = "roleId";
 const DISABLED_MENU_ID = 203;
 const SUPER_ADMIN_ID = 1;
-
-const initializeRoleCounter = async () => {
-  const highest = await Role.findOne().sort({ id: -1 }).select("id").lean();
-  await Counter.updateOne(
-    { _id: ROLE_COUNTER_NAME },
-    { $max: { sequence_value: highest?.id || 0 } },
-    { upsert: true }
-  );
-};
 
 const normalizeRoleName = (name) => String(name ?? "")
   .trim().replace(/[\s\t\n]+/g, "").toLowerCase();
@@ -76,7 +69,11 @@ export const createRole = async (data, userId = 0, ip = null) => {
   const ids = cleanPrivilegeIds(data.ids);
   await validateMenuIds(ids);
   const range = ids.length ? ids.join(",") : "1";
-  await initializeRoleCounter();
+  await initializeSequenceCounter(
+    ROLE_COUNTER_NAME,
+    Role,
+    "id"
+  );
   const nextId = await getNextSequence(ROLE_COUNTER_NAME);
   return Role.create({
     id: nextId,
@@ -112,10 +109,16 @@ export const updateRole = async (id, data, userId = 0, ip = null) => {
   const range = ids.length ? ids.join(",") : (roleId === SUPER_ADMIN_ID ? String(DISABLED_MENU_ID) : "1");
   const now = new Date();
 
+  await initializeSequenceCounter(
+    "roleLogId",
+    RoleLog,
+    "id"
+  );
+
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
-      const logId = await getNextSequence("roleLogId");
+      const logId = await getNextSequence("roleLogId", session);
       await RoleLog.create([{
         id: logId,
         upm_id: role.id,

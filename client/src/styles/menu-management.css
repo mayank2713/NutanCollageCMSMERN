@@ -35,9 +35,20 @@
     overflow: hidden;
 }
 
+.menu-tree-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 20px;
+}
+
+.menu-tree-controls button {
+    min-height: 34px;
+}
+
 .menu-tree-header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 80px 100px 120px 90px;
+    grid-template-columns: minmax(0, 1fr) 110px 160px;
     align-items: center;
     padding: 15px 20px;
     background: var(--table-header-bg, #f1f5f9);
@@ -64,7 +75,7 @@
 
 .menu-tree-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 80px 100px 120px 90px;
+    grid-template-columns: minmax(0, 1fr) 110px 160px;
     align-items: center;
     min-height: 65px;
     padding: 12px 20px;
@@ -289,12 +300,12 @@
 
 @media (max-width: 768px) {
     .menu-tree-header {
-        grid-template-columns: minmax(0, 1fr) 50px 65px 90px 70px;
+        grid-template-columns: minmax(0, 1fr) 90px 130px;
         padding: 15px 12px;
     }
 
     .menu-tree-row {
-        grid-template-columns: minmax(0, 1fr) 50px 65px 90px 70px;
+        grid-template-columns: minmax(0, 1fr) 90px 130px;
         padding-right: 12px;
     }
 
@@ -447,4 +458,137 @@
 
 .menu-tree-drag-handle:active {
     cursor: grabbing;
+}
+
+/* Modern Enterprise Tree Connectors & Node Styling */
+.menu-tree-node {
+  position: relative;
+}
+
+.menu-tree-row.menu-tree-root {
+  background: #ffffff;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.menu-tree-row.menu-tree-child {
+  position: relative;
+  background: #f8fafc;
+  border-radius: 6px;
+  margin-bottom: 3px;
+  border: 1px solid #eef2f6;
+}
+
+.menu-tree-row:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.menu-tree-row.is-dragging {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
+.menu-tree-connector {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 20px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.menu-tree-connector::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -10px;
+  bottom: 10px;
+  width: 1px;
+  background: #cbd5e1;
+}
+
+.menu-tree-connector::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 14px;
+  height: 1px;
+  background: #cbd5e1;
+}
+
+.menu-tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  transition: transform 0.18s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.menu-tree-toggle:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.menu-tree-toggle.is-expanded svg {
+  transform: rotate(90deg);
+  transition: transform 0.18s ease;
+}
+
+.menu-tree-folder-icon {
+  display: inline-flex;
+  color: #2563eb;
+  margin-right: 4px;
+}
+
+.menu-tree-leaf-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #94a3b8;
+}
+
+/* Create Menu Form — Consistent Select & Input Styling */
+.menu-form select,
+.menu-management-form select,
+form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 36px 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.menu-form select:hover,
+.menu-management-form select:hover,
+form select:hover {
+  border-color: #94a3b8;
+}
+
+.menu-form select:focus,
+.menu-management-form select:focus,
+form select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }

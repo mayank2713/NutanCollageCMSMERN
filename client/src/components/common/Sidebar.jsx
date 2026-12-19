@@ -5,6 +5,7 @@ import { ChevronDown, Folder, LayoutDashboard } from "lucide-react";
 import "font-awesome/css/font-awesome.min.css";
 
 import api from "../../services/api";
+import { useAuth } from "../../features/auth/AuthContext";
 
 // --------------------------------------------------
 // Convert flat database menu records into a tree
@@ -47,6 +48,12 @@ const buildMenuTree = (menus = []) => {
 
   return roots;
 };
+
+const flattenMenuTree = (menus = []) =>
+  menus.flatMap(({ children = [], ...menu }) => [
+    menu,
+    ...flattenMenuTree(children),
+  ]);
 
 // --------------------------------------------------
 // Identify Dashboard menu
@@ -298,8 +305,31 @@ function MenuBranch({
 // Main Sidebar
 // --------------------------------------------------
 function Sidebar({ collapsed = false }) {
+  const [adminLogoUrl, setAdminLogoUrl] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    const loadAdminLogo = () => {
+      api
+        .get("/front-menu/public/site")
+        .then((res) => {
+          const logoFile = res?.data?.data?.settings?.admin_logo;
+          if (active && logoFile) {
+            setAdminLogoUrl(`/uploads/logo/${logoFile}?v=${Date.now()}`);
+          }
+        })
+        .catch(() => {});
+    };
+    loadAdminLogo();
+    window.addEventListener("admin-logo-updated", loadAdminLogo);
+    return () => {
+      active = false;
+      window.removeEventListener("admin-logo-updated", loadAdminLogo);
+    };
+  }, []);
   const location = useLocation();
   const closeTimer = useRef(null);
+  const { setRoleFromPrivilege } = useAuth();
 
   const [menuItems, setMenuItems] = useState([]);
   const [expandedMenus, setExpandedMenus] = useState([]);
@@ -314,13 +344,52 @@ function Sidebar({ collapsed = false }) {
   // --------------------------------------------------
   const loadPrivilegeMenus = useCallback(async () => {
     try {
-      setLoading(true);
-      setMenuError("");
-
       const response = await api.get("/privilege-context");
 
-      const menus =
-        response.data?.data?.privilege?.menus || [];
+      setMenuError("");
+      setRoleFromPrivilege(
+        response.data?.data?.privilege?.role_name || ""
+      );
+      const privilege = response.data?.data?.privilege;
+      let menus = privilege?.menus || [];
+
+      if (Number(privilege?.primary_role_id) === 1) {
+        const allMenusResponse = await api.get("/menus/tree");
+        const allMenus = flattenMenuTree(
+          allMenusResponse.data?.data || []
+        );
+        const adminMaster = allMenus.find(
+          (menu) =>
+            String(menu.menu_name || "").trim().toLowerCase() ===
+            "admin master"
+        );
+
+        if (!adminMaster) {
+          throw new Error("Admin Master menu was not found.");
+        }
+
+        const adminMasterIds = new Set([Number(adminMaster.id)]);
+
+        for (const menu of allMenus) {
+          if (adminMasterIds.has(Number(menu.p_menu_id))) {
+            adminMasterIds.add(Number(menu.id));
+          }
+        }
+
+        const menuById = new Map(
+          menus.map((menu) => [Number(menu.id), menu])
+        );
+
+        allMenus
+          .filter((menu) =>
+            adminMasterIds.has(Number(menu.id))
+          )
+          .forEach((menu) => {
+            menuById.set(Number(menu.id), menu);
+          });
+
+        menus = [...menuById.values()];
+      }
 
       const tree = buildMenuTree(menus);
 
@@ -363,6 +432,7 @@ function Sidebar({ collapsed = false }) {
         error.response?.data || error.message
       );
 
+      setRoleFromPrivilege("");
       setMenuItems([]);
       setMenuError(
         error.response?.data?.message ||
@@ -371,12 +441,15 @@ function Sidebar({ collapsed = false }) {
     } finally {
       setLoading(false);
     }
-  }, [location.pathname]);
+  }, [location.pathname, setRoleFromPrivilege]);
 
   useEffect(() => {
-    loadPrivilegeMenus();
+    const requestTimer = window.setTimeout(() => {
+      loadPrivilegeMenus();
+    }, 0);
 
     return () => {
+      window.clearTimeout(requestTimer);
       if (closeTimer.current) {
         window.clearTimeout(closeTimer.current);
       }
@@ -441,7 +514,16 @@ function Sidebar({ collapsed = false }) {
     >
       <div className="sidebar-brand">
         <div className="brand-logo">
-          <img src="/logo.png" alt="Nutan College Logo" />
+          <img
+            src={adminLogoUrl || "/logo.png"}
+            alt="Nutan College Logo"
+            style={{ objectFit: "contain" }}
+            onError={(e) => {
+              if (e.currentTarget.src !== `${window.location.origin}/logo.png`) {
+                e.currentTarget.src = "/logo.png";
+              }
+            }}
+          />
         </div>
 
         <div>

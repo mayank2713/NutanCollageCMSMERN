@@ -10,7 +10,21 @@ import {
   completeAdminPasswordReset,
 } from "./passwordReset.service.js";
 
-import { sendPasswordResetSms } from "./passwordResetSms.service.js";
+import {
+  isMpsevaConfigured,
+  sendPasswordResetSms,
+} from "./passwordResetSms.service.js";
+import {
+  findAdminByUsername,
+  maskEmail,
+  maskMobile,
+  createRecoveryContext,
+  consumeRecoveryContext,
+} from "./usernameRecovery.service.js";
+import {
+  isSmtpConfigured,
+  sendPasswordResetEmail,
+} from "../email/email.service.js";
 
 function regenerateSession(req) {
   return new Promise((resolve, reject) => {
@@ -123,6 +137,7 @@ export async function getCurrentUser(req, res) {
           admin_fname: admin.admin_fname,
           admin_lname: admin.admin_lname,
           admin_designation: admin.admin_designation,
+          must_change_password: admin.must_change_password === true,
         },
       },
     });
@@ -166,12 +181,12 @@ export async function logout(req, res) {
 
 
 const PASSWORD_RESET_MESSAGE =
-  "If an active account matches the details provided, password reset instructions will be sent to its registered mobile number.";
+  "If an account matches the provided information, a password reset link will be sent.";
 
 // Request a password reset.
 export async function forgotPassword(req, res) {
   try {
-    const { identifier, captcha } = req.body;
+    const { identifier, captcha, deliveryMethod } = req.body;
 
     // Use the same session-based CAPTCHA as the login page.
     const captchaValid = await consumeCaptcha(req, captcha);
@@ -197,12 +212,6 @@ export async function forgotPassword(req, res) {
 
     const admin = await findAdminForPasswordReset(identifier);
 
-    console.log("FORGOT PASSWORD DEBUG:", {
-  nodeEnv: process.env.NODE_ENV,
-  adminFound: Boolean(admin),
-  hasMobile: Boolean(admin?.admin_mobile?.trim()),
-});
-
     // Do not reveal whether an account exists.
     if (!admin) {
       return res.status(200).json({
@@ -214,42 +223,50 @@ export async function forgotPassword(req, res) {
     const { token } = await createAdminPasswordResetToken(admin);
 
     const clientUrl = (
-      process.env.CLIENT_URL || "http://localhost:5173"
+      process.env.CLIENT_URL || "http://localhost:5175"
     ).replace(/\/+$/, "");
 
     const resetUrl =
       `${clientUrl}/reset-password/${encodeURIComponent(token)}`;
 
-    // Development: return the link for local testing.
-    if (process.env.NODE_ENV === "development") {
-      return res.status(200).json({
-        success: true,
-        message: PASSWORD_RESET_MESSAGE,
-        data: {
-          resetUrl,
-        },
+    const recipientName = `${admin.admin_fname || ""} ${admin.admin_lname || ""}`.trim();
+    const channel =
+      deliveryMethod === "mobile" || deliveryMethod === "email"
+        ? deliveryMethod
+        : identifier.includes("@")
+          ? "email"
+          : "mobile";
+    let delivered = false;
+
+    if (channel === "email" && admin.admin_email?.trim() && isSmtpConfigured()) {
+      const emailResult = await sendPasswordResetEmail({
+        to: admin.admin_email,
+        name: recipientName,
+        resetUrl,
       });
+      if (emailResult.ok) {
+        delivered = true;
+      } else {
+        console.error("Password reset email delivery failed:", emailResult.error);
+      }
+    } else if (channel === "mobile" && admin.admin_mobile?.trim() && isMpsevaConfigured()) {
+      const smsResult = await sendPasswordResetSms({
+        mobile: admin.admin_mobile,
+        name: recipientName,
+        resetUrl,
+      });
+      if (smsResult.ok) {
+        delivered = true;
+      } else {
+        console.error("Password reset SMS delivery failed:", smsResult.error);
+      }
     }
 
-    // Production: send the reset link to the registered mobile.
-    if (
-      process.env.NODE_ENV === "production" &&
-      admin.admin_mobile?.trim()
-    ) {
-      try {
-        await sendPasswordResetSms({
-          mobile: admin.admin_mobile,
-          name: `${admin.admin_fname || ""} ${admin.admin_lname || ""}`.trim(),
-          resetUrl,
-        });
-      } catch (smsError) {
-        console.error("Password reset SMS failed:", smsError.message);
-
-        // Remove the unused token if delivery fails.
-        admin.password_reset_token_hash = null;
-        admin.password_reset_expires = null;
-        await admin.save();
-      }
+    // Remove the unused token if delivery failed in production.
+    if (!delivered && process.env.NODE_ENV === "production") {
+      admin.password_reset_token_hash = null;
+      admin.password_reset_expires = null;
+      await admin.save();
     }
 
     return res.status(200).json({
@@ -259,6 +276,137 @@ export async function forgotPassword(req, res) {
   } catch (error) {
     console.error("Forgot password error:", error);
 
+    return res.status(500).json({
+      success: false,
+      message: "Unable to process your request. Please try again later.",
+    });
+  }
+}
+
+export async function forgotPasswordByUsername(req, res) {
+  try {
+    const { username, captcha } = req.body;
+
+    const captchaValid = await consumeCaptcha(req, captcha);
+    if (!captchaValid) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired security code. Please try again.",
+        code: "INVALID_CAPTCHA",
+      });
+    }
+
+    if (typeof username !== "string" || !username.trim() || username.trim().length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid username.",
+      });
+    }
+
+    const admin = await findAdminByUsername(username);
+    const maskedEmail = maskEmail(admin?.admin_email);
+    const maskedMobile = maskMobile(admin?.admin_mobile);
+
+    if (!admin || (!maskedEmail && !maskedMobile)) {
+      return res.status(200).json({
+        success: true,
+        message: PASSWORD_RESET_MESSAGE,
+      });
+    }
+
+    const recoveryRef = createRecoveryContext({
+      adminId: admin.admin_id,
+      hasEmail: Boolean(maskedEmail),
+      hasMobile: Boolean(maskedMobile),
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: PASSWORD_RESET_MESSAGE,
+      data: {
+        recoveryRef,
+        options: {
+          email: maskedEmail || null,
+          mobile: maskedMobile || null,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Username recovery lookup error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to process your request. Please try again later.",
+    });
+  }
+}
+
+export async function deliverUsernamePasswordReset(req, res) {
+  try {
+    const { recoveryRef, deliveryMethod } = req.body;
+    const consumed = consumeRecoveryContext(recoveryRef, deliveryMethod);
+    if (!consumed.ok) {
+      return res.status(400).json({
+        success: false,
+        message: consumed.error,
+      });
+    }
+
+    const admin = await Admin.findOne({
+      admin_id: consumed.adminId,
+      admin_status: 1,
+    });
+    if (!admin) {
+      return res.status(200).json({
+        success: true,
+        message: PASSWORD_RESET_MESSAGE,
+      });
+    }
+
+    const { token } = await createAdminPasswordResetToken(admin);
+    const clientUrl = (
+      process.env.CLIENT_URL || "http://localhost:5175"
+    ).replace(/\/+$/, "");
+    const resetUrl =
+      `${clientUrl}/reset-password/${encodeURIComponent(token)}`;
+    const recipientName = `${admin.admin_fname || ""} ${admin.admin_lname || ""}`.trim();
+    let delivered = false;
+
+    if (deliveryMethod === "email" && admin.admin_email?.trim() && isSmtpConfigured()) {
+      const emailResult = await sendPasswordResetEmail({
+        to: admin.admin_email,
+        name: recipientName,
+        resetUrl,
+      });
+      if (emailResult.ok) {
+        delivered = true;
+      } else {
+        console.error("Username recovery email delivery failed:", emailResult.error);
+      }
+    } else if (deliveryMethod === "mobile" && admin.admin_mobile?.trim() && isMpsevaConfigured()) {
+      const smsResult = await sendPasswordResetSms({
+        mobile: admin.admin_mobile,
+        name: recipientName,
+        resetUrl,
+      });
+      if (smsResult.ok) {
+        delivered = true;
+      } else {
+        console.error("Username recovery SMS delivery failed:", smsResult.error);
+      }
+    }
+
+    if (!delivered && process.env.NODE_ENV === "production") {
+      admin.password_reset_token_hash = null;
+      admin.password_reset_expires = null;
+      await admin.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: PASSWORD_RESET_MESSAGE,
+    });
+  } catch (error) {
+    console.error("Username recovery delivery error:", error);
     return res.status(500).json({
       success: false,
       message: "Unable to process your request. Please try again later.",

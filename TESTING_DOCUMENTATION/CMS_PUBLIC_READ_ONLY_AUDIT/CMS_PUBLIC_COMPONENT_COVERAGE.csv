@@ -1,0 +1,8 @@
+Component,Route,Data Source,Status
+PublicWebsite,/,/api/front-menu/public/site & /api/pages/public/default,PASS — VERIFIED LIVE
+PublicNavigation,Header,/api/front-menu/public/1,PASS — VERIFIED LIVE
+PublicPage,/page/:slug,/api/front-menu/public/page/:slug,PASS — VERIFIED LIVE
+PublicModulePage,/module/:slug,/api/front-menu/public/module/:slug,PASS — VERIFIED LIVE
+PublicMessageBoardDetailPage,/message-board/details/:id,/api/front-menu/public/record/message-board/:id,PASS — VERIFIED LIVE
+PublicPageSearch,/search,/api/pages/public/search,PASS — VERIFIED LIVE
+PublicFeedbackPage,/feedback,POST /api/front-menu/public/feedback,NOT VERIFIED — WRITE TEST PROHIBITED

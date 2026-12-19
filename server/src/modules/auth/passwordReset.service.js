@@ -99,7 +99,7 @@ export async function isAdminPasswordResetTokenValid(token) {
 }
 
 // Validate the new password and confirmation.
-function validateNewPassword(password, confirmPassword) {
+export function validateNewPassword(password, confirmPassword) {
   if (
     typeof password !== "string" ||
     !PASSWORD_PATTERN.test(password)
@@ -140,6 +140,7 @@ export async function completeAdminPasswordReset({
     {
       $set: {
         password_hash: passwordHash,
+        must_change_password: false,
         password_updated_at: now,
         last_update_password_date: now,
 

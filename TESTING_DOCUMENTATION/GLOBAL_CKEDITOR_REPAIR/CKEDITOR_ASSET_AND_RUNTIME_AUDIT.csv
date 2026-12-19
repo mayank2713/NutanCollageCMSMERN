@@ -1,0 +1,4 @@
+Check,Target,Result,Notes
+CKEditor Package,ckeditor4@4.25.2-lts,PASS,Copied to public/vendor/ckeditor4 via predev/prebuild
+CKEDITOR_BASEPATH,/vendor/ckeditor4/,FIXED,Set in RichTextEditor.jsx before script load
+versionCheck,false,FIXED,Set in ckeditor.replace() options

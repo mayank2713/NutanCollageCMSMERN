@@ -12,6 +12,7 @@ function getPublicAdmin(admin) {
     admin_fname: admin.admin_fname,
     admin_lname: admin.admin_lname,
     admin_designation: admin.admin_designation,
+    must_change_password: admin.must_change_password === true,
   };
 }
 
