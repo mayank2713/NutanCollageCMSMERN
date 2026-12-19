@@ -84,7 +84,7 @@ const menuSchema = new mongoose.Schema(
 
     remote_address: {
       type: String,
-      maxlength: 15,
+      maxlength: 45,
       default: null,
     },
   },

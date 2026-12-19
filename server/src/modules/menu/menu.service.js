@@ -6,6 +6,7 @@ import {
   getNextSequence,
   initializeSequenceCounter,
 } from "../../utils/counter.util.js";
+import { normalizeRemoteAddress } from "../../utils/ip.util.js";
 
 const MENU_COUNTER_NAME = "menuId";
 
@@ -53,7 +54,7 @@ export const createMenu = async (
     created_date: new Date(),
     updated_by: 0,
     updated_date: null,
-    remote_address: remoteAddress ?? null,
+    remote_address: normalizeRemoteAddress(remoteAddress),
   });
 
   return await menu.save();
@@ -177,12 +178,13 @@ export const updateMenu = async (
         log_created_date: updatedDate,
         operation_type: 1,
         remote_address:
-          remoteAddress ?? existingMenu.remote_address,
+          normalizeRemoteAddress(remoteAddress) ??
+          normalizeRemoteAddress(existingMenu.remote_address),
       };
 
       filteredData.updated_by = Number(userId) || 0;
       filteredData.updated_date = updatedDate;
-      filteredData.remote_address = remoteAddress ?? null;
+      filteredData.remote_address = normalizeRemoteAddress(remoteAddress);
 
       await MenuLog.create([logEntry], { session });
 

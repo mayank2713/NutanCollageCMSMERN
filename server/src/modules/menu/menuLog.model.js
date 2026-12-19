@@ -67,6 +67,7 @@ const menuLogSchema = new mongoose.Schema(
     },
     remote_address: {
       type: String,
+      maxlength: 45,
       default: null,
     },
     log_created_by: {
