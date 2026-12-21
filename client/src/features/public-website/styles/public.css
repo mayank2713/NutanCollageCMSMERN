@@ -4101,3 +4101,63 @@
 .public-principal-photo-stat span {
   color: #ffffff;
 }
+
+
+/* Center pages without sidebar and polish module/page cards */
+.public-main.without-sidebar {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(1200px, calc(100% - 32px));
+  margin: 24px auto 44px;
+}
+
+.public-page-content > h1 {
+  text-transform: capitalize;
+  color: var(--public-teal-dark, #0f3d3e);
+  margin-bottom: 14px;
+}
+
+.public-module-controls .public-search-field {
+  max-width: 380px;
+  width: 100%;
+}
+
+.public-module-record-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: var(--public-teal, #0f766e);
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.public-module-record-link:hover {
+  background: var(--public-teal-dark, #0d5c56);
+  text-decoration: none;
+}
+
+
+
+/* Card hover effects matching original website */
+.public-service-card,
+.public-department-card,
+.public-feature-card,
+.public-module-record,
+.public-testimonial-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.public-service-card:hover,
+.public-department-card:hover,
+.public-feature-card:hover,
+.public-module-record:hover,
+.public-testimonial-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(15, 51, 51, 0.12);
+  border-color: var(--public-teal, #0f766e);
+}

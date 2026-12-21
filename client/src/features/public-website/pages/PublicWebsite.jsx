@@ -69,12 +69,14 @@ function getQuickAccessHref(service) {
   const title = `${service?.title_en || ""} ${service?.title_hi || ""}`.toLowerCase();
   const sourceLink = String(service?.link || "").trim();
 
-  if (sourceLink === "#") return "";
   if (/^https?:\/\//i.test(sourceLink)) return sourceLink;
   if (/admission/i.test(title) || /^admission$/i.test(sourceLink)) return "/page/admission";
   if (/academic/i.test(title) || /^academic$/i.test(sourceLink)) return "/academic";
   if (/examination/i.test(title) || /^examination$/i.test(sourceLink)) return "/module/examination-services";
+  if (/scholarship/i.test(title) || /^scholarship$/i.test(sourceLink)) return "/service/12";
   if (/downloads/i.test(title) || /^downloads$/i.test(sourceLink)) return "/downloads";
+  if (/library/i.test(title) || /^library$/i.test(sourceLink)) return "/service/15";
+  if (sourceLink === "#") return "";
   if (sourceLink && sourceLink !== "#") return getStudentCornerHref(sourceLink);
   return "";
 }

@@ -9,6 +9,10 @@ import {
   permanentlyDeleteUser,
 } from "./user.service.js";
 import { ROLE_IDS } from "../role/rolePolicy.js";
+import {
+  isSmtpConfigured,
+  sendWelcomeEmail,
+} from "../email/email.service.js";
 
 function getCurrentUserId(req) {
   return Number(
@@ -198,10 +202,39 @@ export async function addUser(req, res) {
       createdBy: getCurrentUserId(req),
     });
 
+    const temporaryPassword =
+      user?.temporaryPassword ||
+      user?.temporary_password ||
+      req.body?.temporaryPassword ||
+      req.body?.temporary_password ||
+      req.body?.password ||
+      "";
+    const recipientEmail = String(user?.admin_email || "").trim();
+    const clientUrl = (
+      process.env.CLIENT_URL || "http://127.0.0.1:5175"
+    ).replace(/\/+$/, "");
+
+    let emailDelivery = { attempted: false, sent: false };
+    if (recipientEmail && temporaryPassword && isSmtpConfigured()) {
+      const emailResult = await sendWelcomeEmail({
+        to: recipientEmail,
+        name: `${user?.admin_fname || ""} ${user?.admin_lname || ""}`.trim(),
+        username: user?.admin_username,
+        temporaryPassword,
+        loginUrl: `${clientUrl}/login`,
+      });
+      emailDelivery = {
+        attempted: true,
+        sent: emailResult.ok,
+        ...(emailResult.ok ? {} : { error: "Welcome email delivery failed." }),
+      };
+    }
+
     return res.status(201).json({
       success: true,
       message: "User account created successfully.",
       data: user,
+      emailDelivery,
     });
   } catch (error) {
     console.error("User creation failed.", { code: error.code });

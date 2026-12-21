@@ -5,6 +5,7 @@ import {
   isSmtpConfigured,
   verifySmtpConnection,
   sendPasswordResetEmail,
+  sendWelcomeEmail,
 } from "./email.service.js";
 
 test("getSmtpConfig reads Gmail SMTP defaults and env variables", () => {
@@ -71,6 +72,57 @@ test("sendPasswordResetEmail sends via mocked transport and never throws on SMTP
       to: "admin@example.com",
       name: "Admin User",
       resetUrl: "http://localhost:5175/reset-password/token123",
+    },
+    {
+      env: { SMTP_USER: "cms@example.com", SMTP_APP_PASSWORD: "secret" },
+      transportFactory: () => ({
+        sendMail: async () => {
+          throw new Error("SMTP unavailable");
+        },
+      }),
+    }
+  );
+  assert.equal(failResult.ok, false);
+  assert.match(failResult.error, /SMTP unavailable/);
+});
+
+
+test("sendWelcomeEmail sends username and temporary password via mocked transport and handles SMTP failure", async () => {
+  let sentPayload = null;
+  const okResult = await sendWelcomeEmail(
+    {
+      to: "newuser@example.com",
+      name: "New User",
+      username: "newuser",
+      temporaryPassword: "TempPassword1",
+      loginUrl: "http://127.0.0.1:5175/login",
+    },
+    {
+      env: {
+        SMTP_USER: "cms@example.com",
+        SMTP_APP_PASSWORD: "secret",
+        MAIL_FROM: "Nutan College <cms@example.com>",
+      },
+      transportFactory: () => ({
+        sendMail: async (payload) => {
+          sentPayload = payload;
+        },
+      }),
+    }
+  );
+  assert.equal(okResult.ok, true);
+  assert.equal(sentPayload.to, "newuser@example.com");
+  assert.equal(sentPayload.subject, "Your Nutan College CMS Account Has Been Created");
+  assert.match(sentPayload.text, /newuser/);
+  assert.match(sentPayload.text, /TempPassword1/);
+
+  const failResult = await sendWelcomeEmail(
+    {
+      to: "newuser@example.com",
+      name: "New User",
+      username: "newuser",
+      temporaryPassword: "TempPassword1",
+      loginUrl: "http://127.0.0.1:5175/login",
     },
     {
       env: { SMTP_USER: "cms@example.com", SMTP_APP_PASSWORD: "secret" },
